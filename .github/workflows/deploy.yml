@@ -1,7 +1,8 @@
 # Bygger og deployer til Cloudflare Pages ved hver push til main.
 #
 # Kræver disse repository secrets (Settings → Secrets and variables → Actions):
-#   CLOUDFLARE_API_TOKEN   API-token med "Account · Cloudflare Pages · Edit" og "Account · D1 · Read"
+#   CLOUDFLARE_API_TOKEN   API-token med "Account · Cloudflare Pages · Edit" og "Account · D1 · Edit"
+#                          (D1 Edit kræves for at køre databasemigreringer)
 #   CLOUDFLARE_ACCOUNT_ID  dit Cloudflare account-id
 #   D1_DATABASE_ID         id på din D1-database (det samme som i din lokale wrangler.toml)
 # Valgfri repository variable:
@@ -70,6 +71,12 @@ jobs:
       - name: Byg
         if: steps.secrets.outputs.ok == 'true'
         run: npm run build
+
+      # Kører kun migreringer, der ikke allerede er kørt (tabellen d1_migrations holder styr på det).
+      # Skal ske før deploy, så ny kode ikke rammer en database uden de nye kolonner.
+      - name: Databasemigreringer
+        if: steps.secrets.outputs.ok == 'true'
+        run: npx wrangler d1 migrations apply vin-app --remote
 
       - name: Deploy til Cloudflare Pages
         if: steps.secrets.outputs.ok == 'true'

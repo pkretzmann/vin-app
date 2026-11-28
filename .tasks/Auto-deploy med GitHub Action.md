@@ -8,7 +8,7 @@ så i stedet deployer en GitHub Action med `wrangler pages deploy`.
 
 Workflowen er skrevet: `.github/workflows/deploy.yml`. Ved push til `main` (eller manuel kørsel)
 kører den `npm ci` → `npm run check` → indsætter projektnavn og database-id i `wrangler.toml` →
-`npm run build` → `wrangler pages deploy --branch main`. Mangler secrets, springes deploy over med
+`npm run build` → `wrangler d1 migrations apply --remote` → `wrangler pages deploy --branch main`. Mangler secrets, springes deploy over med
 en advarsel i stedet for at fejle.
 
 Database-id'et står kun i den lokale `wrangler.toml` (skip-worktree), så CI får det som secret.
@@ -22,11 +22,11 @@ Mangler kun secrets på GitHub – kan sættes fra Claude Code-prompten:
 ```
 
 API-tokenet oprettes i Cloudflare: My Profile → API Tokens → Create Token → Custom token med
-**Account · Cloudflare Pages · Edit** og **Account · D1 · Read**.
+**Account · Cloudflare Pages · Edit** og **Account · D1 · Edit** (Edit – ikke Read – fordi workflowet kører databasemigreringer).
 
 ## Definition of done
 
-- [ ] API-token oprettet i Cloudflare med Pages Edit + D1 Read
+- [ ] API-token oprettet i Cloudflare med Pages Edit + D1 Edit
 - [ ] Secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` og `D1_DATABASE_ID` sat på GitHub-repoet
 - [ ] `.github/workflows/deploy.yml` committet og pushet til `main`
 - [ ] Første workflow-kørsel er grøn, og deployet står som Production i `wrangler pages deployment list`
