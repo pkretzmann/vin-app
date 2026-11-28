@@ -142,7 +142,7 @@
 
     <div class="actions">
       <button class="primary" disabled={wine.on_hand < 1} onclick={() => (sheet = 'consume')}>🍷 Drik en flaske</button>
-      <button onclick={() => (sheet = 'purchase')}>+ Køb flere</button>
+      <button onclick={() => (sheet = 'purchase')}>+ Tilføj flere</button>
     </div>
 
     {#if byPlacement.length}
