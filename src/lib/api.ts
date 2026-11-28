@@ -1,0 +1,66 @@
+import type {
+  ConsumeInput,
+  PurchaseInput,
+  ScanResult,
+  Stats,
+  WineDetail,
+  WineFields,
+  WineListItem,
+} from '../../shared/types';
+import { conn } from './online.svelte';
+
+/** Genindlæs (så Access kan vise login) – højst én gang pr. 30 sek. for at undgå loop */
+function reloadOnce() {
+  if (!navigator.onLine) return;
+  const last = Number(sessionStorage.getItem('reloadAt') ?? 0);
+  if (Date.now() - last < 30_000) return;
+  sessionStorage.setItem('reloadAt', String(Date.now()));
+  location.reload();
+}
+
+async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
+  if (method !== 'GET' && !navigator.onLine) throw new Error('Du er offline – ændringer kræver netforbindelse');
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, {
+      method,
+      headers: body ? { 'content-type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      credentials: 'same-origin',
+    });
+  } catch {
+    // Typisk: offline, eller udløbet Access-session (redirect til login blokeres af CORS)
+    reloadOnce();
+    throw new Error('Ingen forbindelse');
+  }
+  if (method === 'GET') conn.fromCache = res.headers.get('x-from-cache') === '1';
+  // Udløbet Cloudflare Access-session giver redirect til login-siden
+  if (res.redirected || res.status === 401 || res.status === 403) {
+    reloadOnce();
+    throw new Error('Login udløbet');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data as { error?: string }).error ?? `Fejl ${res.status}`);
+  return data as T;
+}
+
+export type NewWine = WineFields & { photo_key?: string | null; market_price?: number | null };
+
+export const api = {
+  me: () => req<{ user: string }>('GET', '/me'),
+  wines: (params: { q?: string; type?: string; filter?: 'instock' | 'drinknow' | 'all' }) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]);
+    return req<WineListItem[]>('GET', `/wines?${qs}`);
+  },
+  wine: (id: string) => req<WineDetail>('GET', `/wines/${id}`),
+  createWine: (wine: NewWine, purchase?: PurchaseInput) => req<{ id: string }>('POST', '/wines', { wine, purchase }),
+  updateWine: (id: string, patch: Partial<NewWine>) => req<{ ok: true }>('PUT', `/wines/${id}`, patch),
+  deleteWine: (id: string) => req<{ ok: true }>('DELETE', `/wines/${id}`),
+  purchase: (id: string, p: PurchaseInput) => req<{ ok: true }>('POST', `/wines/${id}/purchase`, p),
+  consume: (id: string, c: ConsumeInput & { placement?: string | null }) =>
+    req<{ ok: true; cost: number }>('POST', `/wines/${id}/consume`, c),
+  scan: (image: string) => req<ScanResult>('POST', '/scan', { image }),
+  stats: () => req<Stats>('GET', '/stats'),
+  lookups: () => req<{ placements: string[]; stores: string[] }>('GET', '/placements'),
+  photoUrl: (key: string | null) => (key ? `/api/photo/${key}` : null),
+};

@@ -1,0 +1,80 @@
+<script lang="ts">
+  import type { WineListItem } from '../../shared/types';
+  import { WINE_TYPES } from '../../shared/types';
+  import { api } from '../lib/api';
+  import WineCard from '../components/WineCard.svelte';
+
+  let { mode }: { mode: 'instock' | 'drinknow' } = $props();
+
+  let q = $state('');
+  let type = $state('');
+  let showAll = $state(false);
+  let wines = $state<WineListItem[]>([]);
+  let loading = $state(true);
+  let error = $state('');
+
+  let timer: ReturnType<typeof setTimeout>;
+  $effect(() => {
+    const params = { q, type, filter: mode === 'drinknow' ? 'drinknow' : showAll ? 'all' : 'instock' } as const;
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      loading = true;
+      try {
+        wines = await api.wines(params);
+        error = '';
+      } catch (e) {
+        error = (e as Error).message;
+      } finally {
+        loading = false;
+      }
+    }, q ? 250 : 0);
+  });
+
+  const total = $derived(wines.reduce((s, w) => s + w.on_hand, 0));
+</script>
+
+<header class="page">
+  <h1>{mode === 'drinknow' ? 'Drik nu' : 'Lager'}</h1>
+  <span class="muted">{total} flasker · {wines.length} vine</span>
+</header>
+
+{#if mode === 'instock'}
+  <input class="search" type="search" placeholder="Søg producent, navn, region, drue, årgang…" bind:value={q} />
+  <div class="chips">
+    <button class:active={type === ''} onclick={() => (type = '')}>Alle</button>
+    {#each WINE_TYPES as t}
+      <button class:active={type === t.value} onclick={() => (type = type === t.value ? '' : t.value)}>{t.label}</button>
+    {/each}
+  </div>
+  <label class="toggle"><input type="checkbox" bind:checked={showAll} /> Vis også vine uden beholdning</label>
+{:else}
+  <p class="muted">Vine hvor "drik senest" er i år, næste år eller allerede passeret.</p>
+{/if}
+
+{#if error}<p class="error">{error}</p>{/if}
+
+<div class="list">
+  {#each wines as w (w.id)}
+    <WineCard wine={w} />
+  {:else}
+    {#if !loading}
+      <p class="empty">
+        {mode === 'drinknow' ? 'Ingen vine skal drikkes lige nu.' : 'Ingen vine endnu – tryk på Scan for at komme i gang.'}
+      </p>
+    {/if}
+  {/each}
+</div>
+
+{#if mode === 'instock'}
+  <a class="fab-secondary" href="#/ny">+ Tilføj manuelt</a>
+{/if}
+
+<style>
+  .search { width: 100%; margin-bottom: 10px; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+  .chips button { white-space: nowrap; }
+  .toggle { display: flex; gap: 8px; align-items: center; font-size: 0.85rem; color: var(--muted); margin: 6px 0 12px; }
+  .list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .empty { color: var(--muted); text-align: center; padding: 40px 0; grid-column: 1 / -1; }
+  .fab-secondary { display: block; text-align: center; margin: 18px 0; }
+</style>

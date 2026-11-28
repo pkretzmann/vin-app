@@ -1,0 +1,98 @@
+# Opsætning af dit eget vinlager
+
+Denne guide sætter din **egen** kopi af Vinlager op – med din egen database, dit eget login og din egen Claude-nøgle. Intet deles med andre lagre.
+
+Regn med ca. 30–45 minutter første gang.
+
+## Det skal du bruge
+
+| Hvad | Hvorfor | Pris |
+|---|---|---|
+| En computer med **Node.js 20+** og **Git** | Til at bygge og uploade appen | Gratis |
+| En **GitHub-konto** | Til at hente koden og opdateringer | Gratis |
+| En **Cloudflare-konto** (dash.cloudflare.com) | Hosting, database, fotos, login | Gratis plan rækker |
+| En **Anthropic API-nøgle** (console.anthropic.com) | Genkendelse af etiketter | Betaling pr. scanning – sæt et lavt forbrugsloft |
+
+Priser kan ændre sig – tjek selv de aktuelle vilkår hos Cloudflare og Anthropic.
+
+## 1. Hent koden
+
+Du får adgang til repoet fra Peter. Lav en **fork** til din egen GitHub-konto (knappen *Fork* på GitHub), og klon den:
+
+```bash
+git clone https://github.com/<dit-brugernavn>/vin-app.git
+cd vin-app
+git remote add upstream https://github.com/pkretzmann/vin-app.git
+npm install
+```
+
+## 2. Opret ressourcer i Cloudflare
+
+```bash
+npx wrangler login                          # åbner browseren – log ind på din Cloudflare-konto
+npx wrangler d1 create vin-app              # notér "database_id" i outputtet
+npx wrangler r2 bucket create vin-app-photos
+```
+
+Vælg et projektnavn, der er dit eget (det bliver din adresse: `<navn>.pages.dev`), fx `vin-app-jonas`. Kør så:
+
+```bash
+./scripts/setup-local.sh vin-app-jonas <database_id fra ovenfor>
+```
+
+Scriptet skriver navn og database-id ind i `wrangler.toml` og sørger for, at git ignorerer det – så dine indstillinger aldrig blandes med andres.
+
+## 3. Opret tabeller og deploy
+
+```bash
+npm run db:init:remote
+npx wrangler pages project create vin-app-jonas --production-branch main
+npx wrangler pages secret put ANTHROPIC_API_KEY --project-name vin-app-jonas   # indsæt din nøgle
+npm run deploy
+```
+
+Når deploy er færdig, står adressen i terminalen, fx `https://vin-app-jonas.pages.dev`.
+
+## 4. Lås appen med login (vigtigt)
+
+Appen virker først, når den er beskyttet af Cloudflare Access – ellers afviser den alle kald.
+
+1. Cloudflare-dashboard → **Zero Trust** (første gang skal du vælge et teamnavn og gratis-planen).
+2. **Access → Applications → Add an application → Self-hosted**.
+3. Tilføj to domæner: `vin-app-jonas.pages.dev` og `*.vin-app-jonas.pages.dev`.
+4. Session duration: fx **1 måned**.
+5. Policy: *Allow* → *Include* → **Emails** → din e-mail (og evt. kærestes/samboers).
+6. Login-metode: **One-time PIN**.
+
+Åbn adressen – du får en kode på mail, og så er du inde.
+
+## 5. Installér på iPhone / iPad
+
+Åbn adressen i **Safari** → log ind → **Del** → **Føj til hjemmeskærm**. Nu åbner den som en app med eget ikon.
+
+## Hent opdateringer senere
+
+Når Peter har forbedret appen:
+
+```bash
+git pull upstream main
+npm install
+npm run deploy
+```
+
+Kommer der en ny databaseændring, står det i commit-beskeden, hvilken SQL-fil der skal køres.
+
+## Lokal udvikling (valgfrit)
+
+```bash
+cp .dev.vars.example .dev.vars     # sæt ANTHROPIC_API_KEY
+npm run db:init:local
+npm run pages:dev                  # http://localhost:8788
+```
+
+## Hvis noget driller
+
+- **"Ikke logget ind" / 401** → Access-applikationen mangler eller dækker ikke domænet (husk `*.`-domænet til preview-adresser).
+- **Scan fejler med "Claude API 401"** → forkert eller manglende `ANTHROPIC_API_KEY`. Sæt den igen og kør `npm run deploy`.
+- **Scan fejler med "Claude API 400" om model** → modellen i `wrangler.toml` (`CLAUDE_MODEL`) findes ikke længere; skift til en aktuel model fra docs.claude.com.
+- **Database-fejl om manglende tabel** → `npm run db:init:remote` er ikke kørt.
