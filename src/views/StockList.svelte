@@ -80,7 +80,8 @@
 
 <style>
   .search { width: 100%; margin-bottom: 10px; }
-  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+  /* Ombryd på flere linjer i stedet for vandret scroll – på iPhone på højkant kan man så se alle valg */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 6px; }
   .chips button { white-space: nowrap; }
   .chips.sub button { font-size: 0.78rem; padding: 4px 10px; }
   .toggle { display: flex; gap: 8px; align-items: center; font-size: 0.85rem; color: var(--muted); margin: 6px 0 12px; }
