@@ -1,0 +1,1393 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#7b1e3a" />
+<title>Vinlager – Manual</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<style>
+:root {
+  --bg: #faf7f4; --card: #ffffff; --text: #2a1f22; --muted: #76666b; --line: #eadfd9; --tint: #f3ece6;
+  --wine: #7b1e3a; --wine-2: #a8344f; --wine-soft: #f6e8ec; --gold: #c99a1a; --ok: #2f7d4f; --warn: #b7791f; --bad: #b42318;
+  --code-bg: #2a1f22; --code-text: #f8efe9;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 14px; --shadow: 0 1px 2px rgb(60 20 30 / .06), 0 8px 24px -12px rgb(60 20 30 / .18);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #161113; --card: #211a1d; --text: #f2ebee; --muted: #a8979d; --line: #352a2e; --tint: #2a2125;
+  --wine: #d4577d; --wine-2: #e27b98; --wine-soft: #3a2029; --code-bg: #0f0b0c; --code-text: #f2ebee;
+  --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px -12px rgb(0 0 0 / .6);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 130px; }
+body { margin: 0; font: 16px/1.6 var(--sans); background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+a { color: var(--wine); }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.2; letter-spacing: -.01em; }
+h2 { font-size: 1.85rem; margin: 0 0 .4rem; }
+h3 { font-size: 1.25rem; margin: 1.8rem 0 .5rem; }
+p { margin: .6rem 0; }
+code { font-family: var(--mono); font-size: .88em; background: var(--tint); padding: .1em .4em; border-radius: 6px; }
+kbd { font-family: var(--sans); font-size: .82em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: .05em .45em; background: var(--card); }
+
+/* ---------- Topbar ---------- */
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.top-inner { max-width: 1240px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 10px) 20px 0; }
+.brand-row { display: flex; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+.brand svg { width: 34px; height: 34px; border-radius: 9px; flex: none; }
+.brand b { font-family: var(--serif); font-size: 1.25rem; }
+.brand span { color: var(--muted); font-size: .85rem; }
+.spacer { flex: 1; }
+.search { position: relative; width: min(320px, 42vw); }
+.search input { width: 100%; padding: 9px 12px 9px 34px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 15px; }
+.search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 16px; opacity: .55; }
+.results { position: absolute; right: 0; top: calc(100% + 6px); width: min(420px, 92vw); max-height: 60vh; overflow: auto;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 6px; display: none; }
+.results.open { display: block; }
+.results a { display: block; padding: 8px 10px; border-radius: 8px; text-decoration: none; color: inherit; }
+.results a:hover, .results a:focus { background: var(--wine-soft); outline: none; }
+.results small { display: block; color: var(--muted); }
+.results .none { padding: 10px; color: var(--muted); }
+.icon-btn { border: 1px solid var(--line); background: var(--card); color: var(--text); width: 38px; height: 38px; border-radius: 10px; cursor: pointer; font-size: 17px; flex: none; }
+.tabs { display: flex; gap: 4px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+.tabs a { padding: 10px 14px 12px; text-decoration: none; color: var(--muted); font-weight: 600; border-bottom: 3px solid transparent; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.tabs a.active { color: var(--wine); border-color: var(--wine); }
+.tabs .short { display: none; }
+.tabs a .n { font-size: .75rem; background: var(--tint); color: var(--muted); border-radius: 999px; padding: 0 7px; }
+.tabs a.active .n { background: var(--wine-soft); color: var(--wine); }
+
+/* ---------- Layout ---------- */
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px 80px; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 40px; }
+.toc { position: sticky; top: 130px; align-self: start; max-height: calc(100vh - 150px); overflow: auto; padding: 28px 0; font-size: .9rem; }
+.toc b { display: block; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.toc a { display: block; padding: 5px 10px; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; }
+.toc a.active { border-color: var(--wine); color: var(--wine); font-weight: 600; background: linear-gradient(90deg, var(--wine-soft), transparent); }
+.panel { display: none; padding-top: 28px; min-width: 0; }
+.panel.active { display: block; animation: fade .35s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.chapter { padding: 30px 0; border-bottom: 1px solid var(--line); }
+.chapter:last-child { border-bottom: 0; }
+.chapter.hit { animation: hit 1.6s ease; }
+@keyframes hit { 0%, 30% { background: var(--wine-soft); } 100% { background: transparent; } }
+.eyebrow { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--wine); font-weight: 700; }
+.lead { font-size: 1.1rem; color: var(--muted); max-width: 62ch; }
+
+/* ---------- Hero ---------- */
+.hero { display: grid; grid-template-columns: 1.2fr .8fr; gap: 30px; align-items: center; padding: 20px 0 30px; border-bottom: 1px solid var(--line); }
+.hero h1 { font-size: clamp(2rem, 4vw, 2.9rem); margin: .3rem 0 .6rem; }
+.hero .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+.hero .cards a { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-decoration: none; color: inherit; box-shadow: var(--shadow); transition: transform .15s; }
+.hero .cards a:hover { transform: translateY(-2px); }
+.hero .cards b { display: block; font-size: .95rem; }
+.hero .cards small { color: var(--muted); }
+.hero-art svg { width: 100%; max-width: 330px; display: block; margin: 0 auto; filter: drop-shadow(0 20px 30px rgb(60 20 30 / .18)); }
+
+/* ---------- Komponenter ---------- */
+.figure { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin: 18px 0; box-shadow: var(--shadow); }
+.figure svg { display: block; width: 100%; height: auto; }
+.figure figcaption, .caption { font-size: .85rem; color: var(--muted); margin-top: 10px; text-align: center; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.tip, .note, .warn { border-radius: 12px; padding: 12px 14px 12px 46px; margin: 14px 0; position: relative; border: 1px solid; }
+.tip::before, .note::before, .warn::before { position: absolute; left: 14px; top: 11px; font-size: 1.1rem; }
+.tip { background: color-mix(in srgb, var(--ok) 9%, var(--card)); border-color: color-mix(in srgb, var(--ok) 30%, transparent); }
+.tip::before { content: "💡"; }
+.note { background: color-mix(in srgb, var(--gold) 10%, var(--card)); border-color: color-mix(in srgb, var(--gold) 35%, transparent); }
+.note::before { content: "ℹ️"; }
+.warn { background: color-mix(in srgb, var(--bad) 8%, var(--card)); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
+.warn::before { content: "⚠️"; }
+.tip b, .note b, .warn b { display: block; }
+.pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: .78rem; font-weight: 700; color: #fff; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 4px 12px; font-size: .9rem; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 12px 0; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 8px; }
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 12px 0; }
+ol.steps > li { counter-increment: s; position: relative; padding: 2px 0 12px 44px; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--wine); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: .9rem; }
+ol.steps > li:not(:last-child)::after { content: ""; position: absolute; left: 14px; top: 34px; bottom: 2px; width: 2px; background: var(--line); }
+
+/* Accordion */
+details.acc { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; box-shadow: var(--shadow); overflow: hidden; }
+details.acc > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-weight: 600; }
+details.acc > summary::-webkit-details-marker { display: none; }
+details.acc > summary .ico { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: none; font-size: 1.1rem; background: var(--tint); }
+details.acc > summary .t small { display: block; font-weight: 400; color: var(--muted); font-size: .85rem; }
+details.acc > summary::after { content: ""; margin-left: auto; width: 10px; height: 10px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .2s; flex: none; }
+details.acc[open] > summary::after { transform: rotate(-135deg); }
+details.acc[open] > summary { border-bottom: 1px solid var(--line); }
+details.acc > .body { padding: 6px 18px 16px; animation: fade .25s ease; }
+
+/* Kodeblokke */
+.cmd { position: relative; background: var(--code-bg); color: var(--code-text); border-radius: 12px; padding: 14px 92px 14px 16px; margin: 10px 0; font-family: var(--mono); font-size: .88rem; white-space: pre-wrap; word-break: break-word; line-height: 1.55; }
+.cmd .c { color: #b9a6ac; }
+.cmd .var { background: rgb(212 87 125 / .3); border-radius: 4px; padding: 0 3px; }
+.copy { position: absolute; top: 9px; right: 9px; border: 1px solid rgb(255 255 255 / .2); background: rgb(255 255 255 / .08); color: #fff; border-radius: 8px; padding: 5px 10px; font: 600 .78rem var(--sans); cursor: pointer; }
+.copy.done { background: var(--ok); border-color: var(--ok); }
+.see { border-left: 3px solid var(--ok); background: color-mix(in srgb, var(--ok) 6%, var(--card)); padding: 10px 14px; border-radius: 0 10px 10px 0; margin: 10px 0; font-size: .93rem; }
+.see b { color: var(--ok); }
+.see pre { margin: 6px 0 0; font: .8rem/1.5 var(--mono); white-space: pre-wrap; color: var(--muted); }
+
+/* Installationsværktøjer */
+.panel-box { background: linear-gradient(135deg, var(--wine-soft), var(--card)); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 16px 0; box-shadow: var(--shadow); }
+.fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
+.fields label { font-size: .82rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.fields input { font: inherit; font-size: 15px; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+.os-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+.os-toggle button { border: 0; background: none; padding: 8px 14px; font: 600 .9rem var(--sans); color: var(--muted); cursor: pointer; }
+.os-toggle button.on { background: var(--wine); color: #fff; }
+[data-os="mac"] .win-only, [data-os="win"] .mac-only { display: none; }
+.progress { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; }
+.bar { flex: 1; height: 10px; background: var(--tint); border-radius: 999px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--wine), var(--gold)); border-radius: 999px; transition: width .4s ease; }
+.step-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 20px 16px; margin: 18px 0; box-shadow: var(--shadow); position: relative; }
+.step-card.done { border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.step-head { display: flex; align-items: center; gap: 14px; padding-top: 16px; }
+.step-num { width: 42px; height: 42px; border-radius: 12px; background: var(--wine); color: #fff; font: 700 1.1rem var(--serif); display: grid; place-items: center; flex: none; }
+.step-card.done .step-num { background: var(--ok); }
+.step-head h3 { margin: 0; }
+.step-head small { color: var(--muted); display: block; font-family: var(--sans); font-size: .82rem; font-weight: 400; }
+.check { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.check input { width: 22px; height: 22px; accent-color: var(--ok); }
+.roadmap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+.roadmap > div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; }
+.roadmap .e { font-size: 1.6rem; }
+.roadmap b { display: block; font-size: .9rem; }
+.roadmap small { color: var(--muted); }
+
+/* Demoer */
+.demo { background: var(--card); border: 1px dashed color-mix(in srgb, var(--wine) 45%, var(--line)); border-radius: var(--radius); padding: 16px; margin: 16px 0; }
+.demo-title { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--wine); font-weight: 700; margin-bottom: 8px; }
+.stars { display: inline-flex; gap: 2px; }
+.stars button { background: none; border: 0; font-size: 36px; line-height: 1; padding: 0 1px; cursor: pointer; color: var(--line); }
+.stars button.full { color: var(--gold); }
+.stars button.half { background: linear-gradient(90deg, var(--gold) 50%, var(--line) 50%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fifo-lots { display: flex; gap: 10px; margin: 12px 0; flex-wrap: wrap; }
+.lot { flex: 1; min-width: 170px; border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+.lot .bottles { display: flex; gap: 4px; margin: 8px 0; flex-wrap: wrap; }
+.bottle { width: 16px; height: 40px; border-radius: 6px 6px 3px 3px; background: var(--wine); position: relative; transition: opacity .3s, transform .3s; }
+.bottle::before { content: ""; position: absolute; left: 5px; top: -8px; width: 6px; height: 10px; background: var(--wine); border-radius: 2px; }
+.bottle.gone { opacity: .15; transform: translateY(4px); }
+.fifo-out { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.fifo-out div { background: var(--tint); border-radius: 10px; padding: 10px; }
+.fifo-out b { display: block; font-size: 1.2rem; }
+.fifo-out small { color: var(--muted); }
+input[type=range] { width: 100%; accent-color: var(--wine); }
+.tree { font: .85rem/1.65 var(--mono); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; white-space: pre; }
+.tree .d { color: var(--wine); font-weight: 700; }
+.tree .c { color: var(--muted); }
+.method { font: 700 .72rem var(--mono); padding: 2px 6px; border-radius: 5px; color: #fff; }
+.GET { background: #2f7d4f; } .POST { background: #2b6cb0; } .PUT { background: #b7791f; } .DELETE { background: #b42318; }
+.toTop { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--wine); color: #fff; font-size: 20px; box-shadow: var(--shadow); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.toTop.show { opacity: 1; pointer-events: auto; }
+footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 30px 20px 50px; }
+
+/* SVG-farver styres af tema */
+.svg-card { fill: var(--card); stroke: var(--line); }
+.svg-tint { fill: var(--tint); }
+.svg-wine { fill: var(--wine); }
+.svg-text { fill: var(--text); font-family: var(--sans); }
+.svg-muted { fill: var(--muted); font-family: var(--sans); }
+.svg-line { stroke: var(--muted); fill: none; }
+.svg-wine-line { stroke: var(--wine); fill: none; }
+
+@media (max-width: 960px) {
+  .wrap { grid-template-columns: 1fr; gap: 0; }
+  .toc { display: none; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-art { order: -1; }
+  .hero-art svg { max-width: 240px; }
+}
+@media (max-width: 640px) {
+  html { scroll-padding-top: 185px; }
+  body { font-size: 15.5px; }
+  .brand span { display: none; }
+  .brand-row { flex-wrap: wrap; row-gap: 8px; }
+  .search { order: 3; width: 100%; }
+  .results { left: 0; right: 0; width: auto; }
+  .tabs a { padding: 8px 10px 10px; font-size: .92rem; }
+  .tabs .long { display: none; }
+  .tabs .short { display: inline; }
+  .grid2, .grid3, .fields, .fifo-out { grid-template-columns: 1fr; }
+  .hero .cards { grid-template-columns: 1fr; }
+  .roadmap { grid-template-columns: 1fr 1fr; }
+  .cmd { padding-right: 16px; padding-top: 44px; }
+  .step-head { flex-wrap: wrap; }
+  .check { margin-left: 56px; }
+  h2 { font-size: 1.55rem; }
+}
+@media print {
+  .top, .toc, .toTop, .copy, .search, .demo { display: none !important; }
+  .wrap { display: block; }
+  .panel { display: block !important; }
+  details.acc { break-inside: avoid; }
+  details.acc > .body { display: block !important; }
+  .cmd { background: #f3f3f3; color: #000; }
+}
+</style>
+</head>
+<body data-os="win">
+
+<!-- ============ TOPBAR ============ -->
+<header class="top">
+  <div class="top-inner">
+    <div class="brand-row">
+      <a class="brand" href="#bruger">
+        <svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#7b1e3a"/><path d="M176 96h160c4 60 4 110-20 150c-14 24-34 38-52 44v106h44c10 0 18 8 18 18v2H186v-2c0-10 8-18 18-18h44V290c-18-6-38-20-52-44c-24-40-24-90-20-150z" fill="#faf7f4"/><path d="M184 168h144c-2 30-8 54-20 72-14 22-34 34-52 34s-38-12-52-34c-12-18-18-42-20-72z" fill="#c2416a"/></svg>
+        <div><b>Vinlager</b> <span>Manual</span></div>
+      </a>
+      <div class="spacer"></div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Søg i manualen…" autocomplete="off" aria-label="Søg i manualen" />
+        <div class="results" id="results" role="listbox"></div>
+      </div>
+      <button class="icon-btn" id="theme" title="Skift lyst/mørkt tema" aria-label="Skift tema">🌙</button>
+    </div>
+    <nav class="tabs" aria-label="Dele af manualen">
+      <a href="#bruger" data-tab="bruger">📱 <span class="long">Brugervejledning</span><span class="short">Brug</span></a>
+      <a href="#installation" data-tab="installation">🛠️ <span class="long">Installation</span><span class="short">Installér</span> <span class="n" id="prog-tab">0/9</span></a>
+      <a href="#teknik" data-tab="teknik">⚙️ Teknik</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside class="toc" id="toc" aria-label="Indhold"></aside>
+  <main>
+
+<!-- ======================================================================
+     BRUGERVEJLEDNING
+     ====================================================================== -->
+<section class="panel" id="panel-bruger" data-panel="bruger">
+
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Brugervejledning</div>
+      <h1>Hold styr på vinen – direkte fra telefonen</h1>
+      <p class="lead">Vinlager er jeres egen app til vinkælderen. Tag et billede af etiketten, så genkender appen vinen. Læg flaskerne på lager, og hold øje med, hvornår de skal drikkes.</p>
+      <div class="cards">
+        <a href="#b-scan"><b>📷 Scan en flaske</b><small>Fra foto til lager på et minut</small></a>
+        <a href="#b-drik"><b>🍷 Drik en flaske</b><small>Med stjerner og smagsnote</small></a>
+        <a href="#installation"><b>🛠️ Installér appen</b><small>Trin for trin – ingen IT-viden</small></a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 300 600">
+        <rect x="10" y="10" width="280" height="580" rx="46" fill="#1d1416"/>
+        <rect x="22" y="22" width="256" height="556" rx="36" class="svg-tint" style="fill:var(--bg)"/>
+        <rect x="112" y="32" width="76" height="22" rx="11" fill="#1d1416"/>
+        <text x="40" y="100" class="svg-text" font-family="Georgia,serif" font-size="26" font-weight="700">Lager</text>
+        <text x="40" y="122" class="svg-muted" font-size="11">18 flasker · 3 vine</text>
+        <rect x="36" y="136" width="228" height="30" rx="15" class="svg-card"/>
+        <text x="52" y="155" class="svg-muted" font-size="11">Søg producent, navn, region…</text>
+        <g>
+          <rect x="36" y="180" width="228" height="96" rx="14" class="svg-card"/>
+          <rect x="48" y="192" width="40" height="72" rx="7" fill="#7b1e3a"/>
+          <text x="100" y="212" class="svg-text" font-size="13" font-weight="700">Château Musar</text>
+          <text x="100" y="230" class="svg-muted" font-size="11">Musar Rouge · 2015</text>
+          <rect x="100" y="240" width="30" height="14" rx="7" fill="#7b1e3a"/><text x="106" y="251" fill="#fff" font-size="8.5" font-weight="700">Rød</text>
+          <text x="100" y="270" fill="#2f7d4f" font-size="10" font-weight="700">Klar (2022–2035)</text>
+          <text x="246" y="236" class="svg-text" font-size="22" font-weight="800" text-anchor="end">5</text>
+        </g>
+        <g>
+          <rect x="36" y="288" width="228" height="96" rx="14" class="svg-card"/>
+          <rect x="48" y="300" width="40" height="72" rx="7" fill="#6b3d2a"/>
+          <text x="100" y="320" class="svg-text" font-size="13" font-weight="700">Taylor's</text>
+          <text x="100" y="338" class="svg-muted" font-size="11">Tawny · 20 år</text>
+          <rect x="100" y="348" width="38" height="14" rx="7" fill="#6b3d2a"/><text x="106" y="359" fill="#fff" font-size="8.5" font-weight="700">Tawny</text>
+          <text x="100" y="378" fill="#b7791f" font-size="10" font-weight="700">Drik nu</text>
+          <text x="246" y="344" class="svg-text" font-size="22" font-weight="800" text-anchor="end">2</text>
+        </g>
+        <g>
+          <rect x="36" y="396" width="228" height="96" rx="14" class="svg-card"/>
+          <rect x="48" y="408" width="40" height="72" rx="7" fill="#b9a26a"/>
+          <text x="100" y="428" class="svg-text" font-size="13" font-weight="700">Bollinger</text>
+          <text x="100" y="446" class="svg-muted" font-size="11">Special Cuvée · NV</text>
+          <text x="100" y="486" class="svg-muted" font-size="10">★★★★☆</text>
+          <text x="246" y="452" class="svg-text" font-size="22" font-weight="800" text-anchor="end">6</text>
+        </g>
+        <rect x="22" y="512" width="256" height="66" rx="0" class="svg-card" style="stroke:none"/>
+        <line x1="22" y1="512" x2="278" y2="512" stroke="var(--line)"/>
+        <g font-size="9" text-anchor="middle" class="svg-muted">
+          <text x="54" y="536" font-size="18">🍾</text><text x="54" y="552" fill="#7b1e3a" font-weight="700">Lager</text>
+          <text x="118" y="536" font-size="18">⏳</text><text x="118" y="552">Drik nu</text>
+          <text x="182" y="536" font-size="18">📷</text><text x="182" y="552">Scan</text>
+          <text x="246" y="536" font-size="18">📊</text><text x="246" y="552">Statistik</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <section class="chapter" id="b-start" data-title="Kom i gang">
+    <h2>Kom i gang</h2>
+    <p>Appen åbnes fra ikonet med vinglasset på hjemmeskærmen. Har den ikke et ikon endnu, så se <a href="#i-iphone">Installér på iPhone og iPad</a>.</p>
+    <h3>Login – cirka én gang om måneden</h3>
+    <p>Appen er låst, så kun jeres egne e-mailadresser kan åbne den. Når der skal logges ind, sker det sådan:</p>
+    <ol class="steps">
+      <li><b>Skriv din e-mailadresse</b> på login-siden (den har Cloudflares logo) og tryk <i>Send me a code</i>.</li>
+      <li><b>Åbn din mail.</b> Du har fået en mail med en kode på 6 cifre.</li>
+      <li><b>Skriv koden</b> i appen. Nu er du logget ind i en måned.</li>
+    </ol>
+    <div class="tip"><b>Kan du ikke finde mailen?</b>Kig i spam/uønsket post. Koden virker kun i kort tid, så bed om en ny, hvis der er gået mere end 10 minutter.</div>
+  </section>
+
+  <section class="chapter" id="b-faner" data-title="Appens fire faner">
+    <h2>Appens fire faner</h2>
+    <p>Nederst i appen er der fire knapper. De er altid synlige.</p>
+    <figure class="figure">
+      <svg viewBox="0 0 760 170" role="img" aria-label="Fanebjælken med Lager, Drik nu, Scan og Statistik">
+        <rect x="20" y="20" width="720" height="70" rx="16" class="svg-card"/>
+        <g text-anchor="middle">
+          <text x="110" y="55" font-size="26">🍾</text><text x="110" y="78" font-size="13" font-weight="700" fill="#7b1e3a" font-family="system-ui">Lager</text>
+          <text x="290" y="55" font-size="26">⏳</text><text x="290" y="78" font-size="13" class="svg-muted">Drik nu</text>
+          <text x="470" y="55" font-size="26">📷</text><text x="470" y="78" font-size="13" class="svg-muted">Scan</text>
+          <text x="650" y="55" font-size="26">📊</text><text x="650" y="78" font-size="13" class="svg-muted">Statistik</text>
+        </g>
+        <g class="svg-line" stroke-width="1.5" stroke-dasharray="3 4"><path d="M110 92v24"/><path d="M290 92v24"/><path d="M470 92v24"/><path d="M650 92v24"/></g>
+        <g font-size="12.5" text-anchor="middle" class="svg-text">
+          <text x="110" y="136">Alle vine på lager</text><text x="110" y="154" class="svg-muted">søg og filtrér</text>
+          <text x="290" y="136">Vine der bør drikkes</text><text x="290" y="154" class="svg-muted">i år eller næste år</text>
+          <text x="470" y="136">Tag billede af etiket</text><text x="470" y="154" class="svg-muted">appen genkender vinen</text>
+          <text x="650" y="136">Tal og værdi</text><text x="650" y="154" class="svg-muted">+ ⚙︎ Indstillinger</text>
+        </g>
+      </svg>
+    </figure>
+  </section>
+
+  <section class="chapter" id="b-scan" data-title="Scan en flaske">
+    <h2>Scan en flaske</h2>
+    <p>Den hurtigste måde at få en ny vin ind i appen.</p>
+    <figure class="figure">
+      <svg viewBox="0 0 760 190" role="img" aria-label="Fra foto til lager i fire trin">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--muted)"/></marker></defs>
+        <g>
+          <circle cx="95" cy="70" r="46" fill="var(--wine-soft)"/><text x="95" y="84" font-size="38" text-anchor="middle">📷</text>
+          <text x="95" y="146" text-anchor="middle" class="svg-text" font-size="17" font-weight="700">1. Tag billede</text>
+          <text x="95" y="166" text-anchor="middle" class="svg-muted" font-size="14">af forsiden af etiketten</text>
+        </g>
+        <path d="M150 70h70" class="svg-line" stroke-width="2" marker-end="url(#ar)"/>
+        <g>
+          <circle cx="285" cy="70" r="46" fill="var(--wine-soft)"/><text x="285" y="84" font-size="38" text-anchor="middle">✨</text>
+          <text x="285" y="146" text-anchor="middle" class="svg-text" font-size="17" font-weight="700">2. Appen genkender</text>
+          <text x="285" y="166" text-anchor="middle" class="svg-muted" font-size="14">producent, årgang, type…</text>
+        </g>
+        <path d="M340 70h70" class="svg-line" stroke-width="2" marker-end="url(#ar)"/>
+        <g>
+          <circle cx="475" cy="70" r="46" fill="var(--wine-soft)"/><text x="475" y="84" font-size="38" text-anchor="middle">✏️</text>
+          <text x="475" y="146" text-anchor="middle" class="svg-text" font-size="17" font-weight="700">3. Tjek og ret</text>
+          <text x="475" y="166" text-anchor="middle" class="svg-muted" font-size="14">især årgang og drikkevindue</text>
+        </g>
+        <path d="M530 70h70" class="svg-line" stroke-width="2" marker-end="url(#ar)"/>
+        <g>
+          <circle cx="665" cy="70" r="46" fill="color-mix(in srgb, var(--ok) 18%, transparent)"/><text x="665" y="84" font-size="38" text-anchor="middle">✅</text>
+          <text x="665" y="146" text-anchor="middle" class="svg-text" font-size="17" font-weight="700">4. Gem</text>
+          <text x="665" y="166" text-anchor="middle" class="svg-muted" font-size="14">med antal, pris og hylde</text>
+        </g>
+      </svg>
+    </figure>
+    <ol class="steps">
+      <li>Tryk <b>📷 Scan</b> nederst og derefter <b>Tag billede af etiketten</b>. Første gang spørger telefonen, om appen må bruge kameraet – svar <i>Tillad</i>.</li>
+      <li>Hold telefonen, så etiketten fylder det meste af billedet, og tag billedet. Efter få sekunder står vinens oplysninger på skærmen.</li>
+      <li><b>Har I vinen i forvejen?</b> Så viser appen den under <i>Findes allerede på lageret?</i>. Tryk på den for at tilføje flere flasker af samme vin.</li>
+      <li>Ellers tryk <b>Opret som ny vin</b>. Tjek felterne, udfyld antal flasker, pris og placering, og tryk <b>Gem</b>.</li>
+    </ol>
+    <div class="grid2">
+      <div class="tip"><b>Gode billeder giver gode svar</b>Godt lys, ingen genskin, etiketten lige på. Billedet af bagsiden hjælper sjældent.</div>
+      <div class="note"><b>Tjek altid årgangen</b>Appen gætter ikke en årgang, den ikke kan læse – men den kan tage fejl. Drikkevinduet er et skøn.</div>
+    </div>
+    <h3>Hvis appen gætter forkert</h3>
+    <p>Under resultatet står, hvad der genkendte vinen: <b>Gemma (gratis)</b> eller <b>Claude</b>. Er resultatet forkert, kan du trykke <b>Forkert? Genkend igen med Claude</b> (hvis Claude er sat op) – billedet sendes ikke igen. Du kan også bare rette felterne selv, før du gemmer.</p>
+    <h3>Tilføj en vin uden at scanne</h3>
+    <p>Under listen på <b>Lager</b> står <b>+ Tilføj manuelt</b>. Her udfylder du selv felterne.</p>
+  </section>
+
+  <section class="chapter" id="b-vinkort" data-title="Vinkortet">
+    <h2>Vinkortet</h2>
+    <p>Tryk på en vin i listen for at se alt om den.</p>
+    <div class="grid2">
+      <figure class="figure" style="margin:0">
+        <svg viewBox="0 0 320 300" role="img" aria-label="Vinkortet">
+          <rect x="10" y="10" width="300" height="280" rx="16" style="fill:var(--bg)" stroke="var(--line)"/>
+          <rect x="26" y="26" width="70" height="96" rx="10" fill="#7b1e3a"/>
+          <rect x="110" y="30" width="40" height="16" rx="8" fill="#7b1e3a"/><text x="117" y="42" fill="#fff" font-size="10" font-weight="700" font-family="system-ui">Rød</text>
+          <text x="110" y="70" class="svg-text" font-size="17" font-weight="700" font-family="Georgia,serif">Château Musar</text>
+          <text x="110" y="88" class="svg-muted" font-size="12">Musar Rouge · 2015</text>
+          <text x="110" y="108" fill="#2f7d4f" font-size="11" font-weight="700">Klar (2022–2035)</text>
+          <g font-family="system-ui">
+            <rect x="26" y="136" width="84" height="50" rx="10" class="svg-card"/><text x="36" y="160" class="svg-text" font-size="17" font-weight="800">5</text><text x="36" y="176" class="svg-muted" font-size="9">på lager</text>
+            <rect x="118" y="136" width="84" height="50" rx="10" class="svg-card"/><text x="128" y="160" class="svg-text" font-size="14" font-weight="800">2.250 kr.</text><text x="128" y="176" class="svg-muted" font-size="9">kostværdi</text>
+            <rect x="210" y="136" width="84" height="50" rx="10" class="svg-card"/><text x="220" y="160" class="svg-text" font-size="14" font-weight="800">–</text><text x="220" y="176" class="svg-muted" font-size="9">markedsværdi</text>
+            <rect x="26" y="200" width="132" height="38" rx="10" fill="#7b1e3a"/><text x="92" y="224" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">🍷 Drik en flaske</text>
+            <rect x="166" y="200" width="128" height="38" rx="10" class="svg-card"/><text x="230" y="224" class="svg-text" font-size="12" text-anchor="middle">+ Tilføj flere</text>
+            <text x="26" y="266" class="svg-text" font-size="12" font-weight="700">Placering</text>
+            <text x="26" y="282" class="svg-muted" font-size="11">📍 Reol A / Hylde 2 – 5 stk</text>
+          </g>
+        </svg>
+      </figure>
+      <div>
+        <ul>
+          <li><b>På lager</b> – hvor mange flasker I har nu.</li>
+          <li><b>Kostværdi</b> – hvad de flasker, der står på hylden, har kostet.</li>
+          <li><b>Markedsværdi</b> – hvad vinen er værd nu, hvis du har skrevet en pris ind under <i>Rediger oplysninger</i>.</li>
+          <li><b>Placering</b> – hvilke hylder flaskerne står på.</li>
+          <li><b>Smagsnoter</b> – hvad I har skrevet, når I har drukket den.</li>
+          <li><b>Lagerposter</b> – historik: hvornår der er købt og drukket, og af hvem.</li>
+        </ul>
+        <p>Nederst under <b>Rediger oplysninger</b> kan du rette navn, årgang, drikkevindue, noter og markedsværdi.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="b-drik" data-title="Drik en flaske">
+    <h2>Drik en flaske</h2>
+    <ol class="steps">
+      <li>Åbn vinen og tryk <b>🍷 Drik en flaske</b>.</li>
+      <li>Ret antal og dato, hvis det ikke er én flaske i dag.</li>
+      <li>Giv gerne stjerner, skriv en smagsnote og hvad I fik til.</li>
+      <li>Tryk <b>Gem</b>. Appen viser en lille besked med, hvad flasken kostede.</li>
+    </ol>
+    <div class="demo">
+      <div class="demo-title">Prøv selv – halve stjerner</div>
+      <p style="margin-top:0">Tryk på <b>venstre halvdel</b> af en stjerne for en halv stjerne og på <b>højre halvdel</b> for en hel. Tryk igen for at nulstille.</p>
+      <div class="stars" id="starDemo" role="group" aria-label="Stjernedemo"></div>
+      <span id="starText" style="margin-left:12px;font-weight:700"></span>
+    </div>
+    <h3>Knust, givet væk eller talt forkert?</h3>
+    <p>Sæt flueben i <b>Regulering</b> i samme vindue. Så trækkes flasken fra lageret uden at tælle som drukket i statistikken.</p>
+    <h3>Flere flasker af samme vin</h3>
+    <p>Tryk <b>+ Tilføj flere</b> på vinkortet. Hvert køb kan have sin egen pris og sin egen placering.</p>
+  </section>
+
+  <section class="chapter" id="b-vindue" data-title="Drikkevindue og Drik nu">
+    <h2>Drikkevindue og "Drik nu"</h2>
+    <p>Hver vin har et <b>drik fra</b>- og et <b>drik senest</b>-år. Farven viser, hvor vinen er i sit liv:</p>
+    <div class="chips">
+      <span class="chip"><span class="dot" style="background:var(--muted)"></span><b>Gem</b> – ikke klar endnu</span>
+      <span class="chip"><span class="dot" style="background:var(--ok)"></span><b>Klar</b> – god at drikke nu</span>
+      <span class="chip"><span class="dot" style="background:var(--warn)"></span><b>Drik nu</b> – senest i år eller næste år</span>
+      <span class="chip"><span class="dot" style="background:var(--bad)"></span><b>Over vinduet</b> – bør drikkes snarest</span>
+    </div>
+    <figure class="figure">
+      <svg viewBox="0 0 760 120" role="img" aria-label="Tidslinje for drikkevindue">
+        <rect x="40" y="44" width="680" height="16" rx="8" class="svg-tint"/>
+        <rect x="40" y="44" width="200" height="16" rx="8" fill="var(--muted)" opacity=".45"/>
+        <rect x="240" y="44" width="300" height="16" fill="var(--ok)"/>
+        <rect x="540" y="44" width="90" height="16" fill="var(--warn)"/>
+        <rect x="630" y="44" width="90" height="16" rx="8" fill="var(--bad)"/>
+        <g font-size="12" class="svg-text" text-anchor="middle" font-family="system-ui">
+          <text x="140" y="34">Gem</text><text x="390" y="34">Klar</text><text x="585" y="34">Drik nu</text><text x="675" y="34">Over</text>
+          <text x="240" y="84" class="svg-muted">drik fra</text><text x="630" y="84" class="svg-muted">drik senest</text>
+        </g>
+        <path d="M240 62v8M630 62v8" class="svg-line" stroke-width="2"/>
+        <g transform="translate(470 30)"><path d="M0 0l8 -14h-16z" fill="var(--wine)" transform="rotate(180)"/><text y="70" font-size="11" text-anchor="middle" fill="var(--wine)" font-weight="700" font-family="system-ui">i dag</text></g>
+      </svg>
+    </figure>
+    <p>Fanen <b>⏳ Drik nu</b> samler alle vine, hvor <i>drik senest</i> er i år, næste år eller allerede passeret – så I ikke glemmer en flaske i kælderen.</p>
+  </section>
+
+  <section class="chapter" id="b-port" data-title="Portvin, hedvin og stil">
+    <h2>Portvin, hedvin og stil</h2>
+    <p>Portvin, sherry og madeira hører under typen <b>Hedvin</b>. For dem (og for mousserende og dessertvin) kan du angive en <b>stil</b>:</p>
+    <div class="chips">
+      <span class="chip">Vintage Port</span><span class="chip">LBV</span><span class="chip">Tawny</span><span class="chip">Colheita</span><span class="chip">Ruby</span><span class="chip">White Port</span><span class="chip">Sherry</span><span class="chip">Madeira</span>
+    </div>
+    <ul>
+      <li><b>Alder</b> – fx 20 for en "20 Years Old Tawny". Vises som "20 år" i stedet for "NV".</li>
+      <li><b>Aftappet</b> – året den er tappet på flaske. Står typisk på LBV og Colheita.</li>
+    </ul>
+    <p>Tryk på <b>Hedvin</b> på Lager-fanen, så kommer en ekstra række knapper med stilene, fx kun <i>Tawny</i>.</p>
+  </section>
+
+  <section class="chapter" id="b-sog" data-title="Søg og filtrér">
+    <h2>Søg og filtrér</h2>
+    <ul>
+      <li><b>Søgefeltet</b> finder producent, navn, region, land, drue, stil og årgang.</li>
+      <li><b>Type-knapperne</b> (Rød, Hvid, Rosé …) viser kun den type. Tryk <i>Alle</i> for at nulstille.</li>
+      <li><b>Vis også vine uden beholdning</b> viser vine, I har drukket op – praktisk hvis I vil købe dem igen.</li>
+    </ul>
+  </section>
+
+  <section class="chapter" id="b-stat" data-title="Statistik og værdi">
+    <h2>Statistik og værdi</h2>
+    <p>Fanen <b>📊 Statistik</b> viser antal flasker, hvad lageret har kostet, markedsværdi, forbrug pr. år og måned og fordeling på type og land.</p>
+    <div class="note"><b>Hvordan regnes værdien?</b>Appen bruger <b>"først ind – først ud"</b>: når I drikker en flaske, regner appen med, at det er den ældst købte. Har I købt den samme vin to gange til forskellige priser, bliver kostprisen derfor retvisende. <a href="#t-fifo">Se en interaktiv forklaring under Teknik.</a></div>
+  </section>
+
+  <section class="chapter" id="b-indstillinger" data-title="Indstillinger og navne">
+    <h2>Indstillinger og navne</h2>
+    <p>Under <b>📊 Statistik → ⚙︎ Indstillinger</b> kan I give hver e-mailadresse et pænt navn, fx "Sussi" i stedet for "Susm". Navnet bruges ved lagerposter og smagsnoter – også dem, der allerede er registreret.</p>
+  </section>
+
+  <section class="chapter" id="b-offline" data-title="Uden internet">
+    <h2>Uden internet</h2>
+    <p>Appen husker det, den sidst har vist. Uden net kan I stadig se lageret, men der står et gult bånd øverst: <i>Offline – viser senest hentede data</i>. Scanning og ændringer kræver net.</p>
+  </section>
+
+  <section class="chapter" id="b-fejl" data-title="Når noget går galt">
+    <h2>Når noget går galt</h2>
+    <p>Fejl vises i en rød boks med en forklaring på dansk og et råd om, hvad du skal gøre.</p>
+    <figure class="figure" style="max-width:460px">
+      <svg viewBox="0 0 420 210" role="img" aria-label="Eksempel på fejlboks">
+        <rect x="6" y="6" width="408" height="198" rx="14" fill="color-mix(in srgb, #b42318 9%, var(--card))" stroke="color-mix(in srgb, #b42318 35%, transparent)"/>
+        <text x="24" y="40" fill="#b42318" font-size="15" font-weight="700" font-family="system-ui">⚠️ Dagens gratis scanninger er brugt</text>
+        <text x="24" y="66" class="svg-text" font-size="12.5">Den gratis kvote nulstilles hver nat kl. 01:00.</text>
+        <text x="24" y="84" class="svg-text" font-size="12.5">Prøv igen i morgen, eller udfyld oplysningerne selv.</text>
+        <rect x="24" y="104" width="180" height="38" rx="10" fill="#7b1e3a"/><text x="114" y="128" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" font-family="system-ui">Udfyld selv</text>
+        <rect x="214" y="104" width="180" height="38" rx="10" class="svg-card"/><text x="304" y="128" class="svg-text" font-size="13" text-anchor="middle">Prøv igen</text>
+        <text x="24" y="174" class="svg-muted" font-size="12" text-decoration="underline">Vis tekniske detaljer</text>
+      </svg>
+    </figure>
+    <p><b>Udfyld selv</b> åbner formularen med billedet vedhæftet, så du ikke skal tage det igen. Skal du have hjælp, så tryk <b>Vis tekniske detaljer → Kopiér detaljer</b> og send teksten til den, der har sat appen op.</p>
+  </section>
+
+  <section class="chapter" id="b-faq" data-title="Ofte stillede spørgsmål">
+    <h2>Ofte stillede spørgsmål</h2>
+    <details class="acc"><summary><span class="ico">🔄</span><span class="t">Jeg kan ikke se den nyeste version</span></summary>
+      <div class="body"><p>Luk appen helt (stryg den væk i app-oversigten) og åbn den igen. Den henter så den nye version. Ser den stadig gammel ud, så gentag én gang til.</p></div></details>
+    <details class="acc"><summary><span class="ico">🔐</span><span class="t">Jeg bliver bedt om at logge ind igen</span></summary>
+      <div class="body"><p>Det er normalt cirka én gang om måneden. Skriv din e-mail, find koden i din mail og skriv den. Se <a href="#b-start">Kom i gang</a>.</p></div></details>
+    <details class="acc"><summary><span class="ico">👥</span><span class="t">Kan vi være flere om det samme lager?</span></summary>
+      <div class="body"><p>Ja. Alle e-mails, der er lukket ind i login-opsætningen, ser det samme lager. Appen husker, hvem der har lagt flasker ind og drukket dem.</p></div></details>
+    <details class="acc"><summary><span class="ico">🗑️</span><span class="t">Hvordan sletter jeg en vin?</span></summary>
+      <div class="body"><p>En vin kan kun slettes, hvis der aldrig er registreret flasker på den (fx hvis den er oprettet ved en fejl). Knappen <b>Slet vin</b> står nederst på vinkortet. Har vinen haft flasker, så lad den bare være – den forsvinder fra listen, når der er 0 på lager.</p></div></details>
+    <details class="acc"><summary><span class="ico">💰</span><span class="t">Koster det noget at scanne?</span></summary>
+      <div class="body"><p>Nej, som udgangspunkt ikke. Genkendelsen kører gratis inden for en daglig kvote, som rækker til langt flere scanninger, end man normalt har brug for. Er Claude sat op, koster et Claude-scan nogle få øre.</p></div></details>
+  </section>
+</section>
+
+<!-- ======================================================================
+     INSTALLATION
+     ====================================================================== -->
+<section class="panel" id="panel-installation" data-panel="installation">
+
+  <section class="chapter" id="i-overblik" data-title="Overblik">
+    <div class="eyebrow">Installationsvejledning</div>
+    <h2>Lav dit eget vinlager</h2>
+    <p class="lead">Denne vejledning er til dig, der vil have din egen udgave af Vinlager – med din egen database, som ingen andre kan se. Du behøver ingen IT-erfaring. Følg trinene i rækkefølge, kopiér kommandoerne med knappen, og sæt flueben, når et trin er klaret.</p>
+    <div class="roadmap">
+      <div><div class="e">👤</div><b>Opret konti</b><small>ca. 10 min</small></div>
+      <div><div class="e">💻</div><b>Installér 2 programmer</b><small>ca. 10 min</small></div>
+      <div><div class="e">🚀</div><b>Læg appen ud</b><small>ca. 15 min</small></div>
+      <div><div class="e">📱</div><b>På telefonen</b><small>ca. 5 min</small></div>
+    </div>
+    <div class="grid2">
+      <div class="tip"><b>Det er gratis</b>GitHub og Cloudflare er gratis til det her. Genkendelsen af etiketter er også gratis. Kun hvis du vælger Claude til, betaler du – og kun nogle få øre pr. scanning.</div>
+      <div class="note"><b>Du skal bruge en computer</b>Windows-pc eller Mac. Selve installationen kan ikke laves fra telefonen – men bagefter bruger du appen på telefonen.</div>
+    </div>
+
+    <div class="panel-box">
+      <b>Din computer</b>
+      <p style="margin:.3rem 0 .6rem">Vælg din computertype – så viser vejledningen kun det, der passer til dig.</p>
+      <div class="os-toggle" role="group" aria-label="Vælg styresystem">
+        <button data-os-btn="win" class="on">🪟 Windows</button>
+        <button data-os-btn="mac">🍎 Mac</button>
+      </div>
+    </div>
+
+    <div class="panel-box">
+      <b>Dine oplysninger</b>
+      <p style="margin:.3rem 0 0">Udfyld felterne, efterhånden som du får oplysningerne. De bliver automatisk sat ind i alle kommandoer nedenfor, så du bare kan kopiere dem. Oplysningerne gemmes kun i din egen browser.</p>
+      <div class="fields">
+        <label>Dit GitHub-brugernavn <input id="f-gh" placeholder="fx jonas-k" autocomplete="off" /></label>
+        <label>Navn på din app (kun små bogstaver og -) <input id="f-name" placeholder="fx vin-app-jonas" autocomplete="off" /></label>
+        <label>Database-id (fra trin 4) <input id="f-db" placeholder="fx 1a2b3c4d-…" autocomplete="off" /></label>
+      </div>
+      <div class="progress"><div class="bar"><i id="bar"></i></div><b id="prog-text">0 af 9 trin</b></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="i-ord" data-title="Ord du møder">
+    <h2>Ord du møder</h2>
+    <p>Et par ord dukker op igen og igen. Tryk på dem for en kort forklaring.</p>
+    <details class="acc"><summary><span class="ico">🐙</span><span class="t">GitHub<small>Hvor koden til appen ligger</small></span></summary>
+      <div class="body"><p>GitHub er en hjemmeside, hvor programkode gemmes – lidt som en Dropbox til kode. Koden til Vinlager ligger der. Du laver din egen kopi (en <b>fork</b>), så du altid kan hente forbedringer.</p></div></details>
+    <details class="acc"><summary><span class="ico">☁️</span><span class="t">Cloudflare<small>Hvor appen kører</small></span></summary>
+      <div class="body"><p>Cloudflare er en stor internetvirksomhed, der giver gratis plads til små apps. Din app, din database og dine etiketbilleder bliver gemt på din egen Cloudflare-konto. Cloudflare sørger også for login og for den gratis genkendelse af etiketter.</p></div></details>
+    <details class="acc"><summary><span class="ico">⌨️</span><span class="t">Terminal<small>Et vindue, hvor man skriver kommandoer</small></span></summary>
+      <div class="body">
+        <p>En terminal er et vindue, hvor du skriver (eller indsætter) en kommando og trykker <kbd>Enter</kbd>. Du skal ikke kunne noget – du kopierer bare kommandoerne fra denne vejledning.</p>
+        <p class="win-only"><b>På Windows</b> bruger du programmet <b>Git Bash</b>, som du installerer i trin 2. Indsæt tekst med <b>højreklik → Paste</b> eller <kbd>Shift</kbd>+<kbd>Insert</kbd>.</p>
+        <p class="mac-only"><b>På Mac</b> hedder programmet <b>Terminal</b>. Find det med <kbd>⌘</kbd>+<kbd>Mellemrum</kbd> og skriv "Terminal". Indsæt med <kbd>⌘</kbd>+<kbd>V</kbd>.</p>
+      </div></details>
+    <details class="acc"><summary><span class="ico">📦</span><span class="t">Node.js og npm<small>Hjælpeprogram der bygger appen</small></span></summary>
+      <div class="body"><p>Node.js er et gratis program, der kan bygge appen og lægge den op til Cloudflare. <code>npm</code> og <code>npx</code> er kommandoer, der følger med Node.js. Du installerer det én gang i trin 2.</p></div></details>
+    <details class="acc"><summary><span class="ico">🧩</span><span class="t">Wrangler<small>Cloudflares værktøj</small></span></summary>
+      <div class="body"><p>Wrangler er Cloudflares eget værktøj, som kommandoerne bruger til at oprette database, lægge appen op osv. Det hentes automatisk – du skal ikke installere det selv. Du genkender det på, at kommandoerne starter med <code>npx wrangler</code>.</p></div></details>
+    <details class="acc"><summary><span class="ico">🔐</span><span class="t">Zero Trust / Access<small>Låsen på din app</small></span></summary>
+      <div class="body"><p>Cloudflare Access (en del af "Zero Trust") er låsen foran din app. Kun de e-mailadresser, du skriver ind, kan åbne den. De logger ind med en kode, der sendes på mail.</p></div></details>
+    <details class="acc"><summary><span class="ico">🤖</span><span class="t">Claude / Anthropic<small>Valgfri, ekstra god genkendelse</small></span></summary>
+      <div class="body"><p>Appen genkender etiketter gratis med Cloudflares AI. Vil du have endnu bedre genkendelse af svære etiketter, kan du tilføje Claude fra firmaet Anthropic. Det kræver en betalt konto på console.anthropic.com og er helt valgfrit – du kan altid tilføje det senere.</p></div></details>
+  </section>
+
+  <section class="chapter" id="i-trin" data-title="Trin for trin">
+    <h2>Trin for trin</h2>
+
+    <!-- TRIN 1 -->
+    <div class="step-card" data-step="1" id="i-trin1">
+      <div class="step-head"><div class="step-num">1</div><h3>Opret konti<small>GitHub og Cloudflare · ca. 10 min</small></h3>
+        <label class="check"><input type="checkbox" data-check="1" /> Klaret</label></div>
+      <details class="acc"><summary><span class="ico">🐙</span><span class="t">GitHub-konto og adgang til koden</span></summary>
+        <div class="body">
+          <ol class="steps">
+            <li>Gå til <b>github.com</b> og tryk <b>Sign up</b>. Opret en gratis konto. Skriv dit brugernavn i feltet <i>Dit GitHub-brugernavn</i> ovenfor.</li>
+            <li>Send dit brugernavn til den, der har lavet appen (Peter), og bed om adgang til <b>vin-app</b>. Du får en mail med en invitation – tryk <b>Accept invitation</b>.</li>
+            <li>Gå til <b>github.com/pkretzmann/vin-app</b> og tryk <b>Fork</b> øverst til højre og derefter <b>Create fork</b>. Nu har du din egen kopi.</li>
+          </ol>
+        </div></details>
+      <details class="acc"><summary><span class="ico">☁️</span><span class="t">Cloudflare-konto</span></summary>
+        <div class="body">
+          <ol class="steps">
+            <li>Gå til <b>dash.cloudflare.com/sign-up</b> og opret en gratis konto med din e-mail.</li>
+            <li>Bekræft din e-mail via linket, Cloudflare sender.</li>
+            <li>Du skal ikke vælge noget domæne eller købe noget. Spring den slags over.</li>
+          </ol>
+        </div></details>
+      <details class="acc"><summary><span class="ico">🤖</span><span class="t">Valgfrit: Claude-nøgle<small>Kan springes over – også senere</small></span></summary>
+        <div class="body">
+          <ol class="steps">
+            <li>Gå til <b>console.anthropic.com</b> og opret en konto.</li>
+            <li>Under <b>Plans &amp; Billing</b> køb lidt kredit (fx 5 dollars) og sæt gerne et lavt månedligt loft.</li>
+            <li>Under <b>API Keys</b> tryk <b>Create Key</b>. Kopiér nøglen (den starter med <code>sk-ant-</code>) og gem den et sikkert sted – du får brug for den i trin 6.</li>
+          </ol>
+          <div class="warn"><b>Et Claude Pro-abonnement er ikke nok</b>Kredit til appen købes separat på console.anthropic.com – et abonnement på claude.ai giver ikke kredit hertil.</div>
+        </div></details>
+    </div>
+
+    <!-- TRIN 2 -->
+    <div class="step-card" data-step="2" id="i-trin2">
+      <div class="step-head"><div class="step-num">2</div><h3>Installér to programmer<small>Git og Node.js · ca. 10 min</small></h3>
+        <label class="check"><input type="checkbox" data-check="2" /> Klaret</label></div>
+      <div class="win-only">
+        <ol class="steps">
+          <li><b>Git:</b> gå til <b>git-scm.com/download/win</b>, hent installationsprogrammet og kør det. Tryk bare <b>Next</b> hele vejen igennem – standardvalgene er fine.</li>
+          <li><b>Node.js:</b> gå til <b>nodejs.org</b> og hent versionen mærket <b>LTS</b>. Kør installationen og tryk <b>Next</b> hele vejen.</li>
+          <li>Åbn <b>Git Bash</b> fra Start-menuen. Det er dit terminal-vindue resten af vejen.</li>
+        </ol>
+      </div>
+      <div class="mac-only">
+        <ol class="steps">
+          <li><b>Node.js:</b> gå til <b>nodejs.org</b> og hent versionen mærket <b>LTS</b>. Åbn filen og følg installationen.</li>
+          <li>Åbn <b>Terminal</b> (<kbd>⌘</kbd>+<kbd>Mellemrum</kbd>, skriv "Terminal").</li>
+          <li><b>Git:</b> skriv kommandoen nedenfor. Kommer der et vindue om "kommandolinjeværktøjer", så tryk <b>Installér</b> og vent.</li>
+        </ol>
+      </div>
+      <p>Tjek at begge programmer virker:</p>
+      <div class="cmd" data-cmd>git --version
+node --version</div>
+      <div class="see"><b>Det skal du se:</b> to linjer med versionsnumre, fx<pre>git version 2.47.0
+v24.11.0</pre>Står der "command not found", så luk terminalen og åbn den igen. Hjælper det ikke, så genstart computeren.</div>
+    </div>
+
+    <!-- TRIN 3 -->
+    <div class="step-card" data-step="3" id="i-trin3">
+      <div class="step-head"><div class="step-num">3</div><h3>Hent koden til din computer<small>ca. 3 min</small></h3>
+        <label class="check"><input type="checkbox" data-check="3" /> Klaret</label></div>
+      <p>Kopiér og indsæt kommandoerne i terminalen én blok ad gangen, og tryk <kbd>Enter</kbd>.</p>
+      <div class="cmd" data-cmd>git clone https://github.com/{gh}/vin-app.git
+cd vin-app
+git remote add upstream https://github.com/pkretzmann/vin-app.git
+npm install</div>
+      <div class="see"><b>Det skal du se:</b> GitHub kan bede dig logge ind i et browservindue – gør det. Til sidst skriver <code>npm install</code> noget i stil med <i>added 120 packages</i>. Advarsler med gult kan ignoreres.</div>
+      <div class="note"><b>Husk mappen</b>Alle de næste kommandoer skal køres i mappen <code>vin-app</code>. Åbner du terminalen igen senere, så skriv først <code>cd vin-app</code>.</div>
+    </div>
+
+    <!-- TRIN 4 -->
+    <div class="step-card" data-step="4" id="i-trin4">
+      <div class="step-head"><div class="step-num">4</div><h3>Forbind til Cloudflare og opret database<small>ca. 5 min</small></h3>
+        <label class="check"><input type="checkbox" data-check="4" /> Klaret</label></div>
+      <p><b>a) Log ind.</b> Der åbner et browservindue – tryk <b>Allow</b>.</p>
+      <div class="cmd" data-cmd>npx wrangler login</div>
+      <p><b>b) Opret databasen</b> til dine vine:</p>
+      <div class="cmd" data-cmd>npx wrangler d1 create vin-app</div>
+      <div class="see"><b>Det skal du se:</b> en tekst med en linje som denne. Kopiér det lange id (uden anførselstegn) ind i feltet <a href="#i-overblik"><i>Database-id</i></a> øverst.
+<pre>database_id = "1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d"</pre></div>
+      <p><b>c) Opret lageret</b> til etiketbillederne:</p>
+      <div class="cmd" data-cmd>npx wrangler r2 bucket create vin-app-photos</div>
+      <div class="warn"><b>Fejl om R2 skal aktiveres?</b>Første gang kan Cloudflare kræve, at R2 slås til: gå til <b>dash.cloudflare.com → R2</b> og tryk <b>Enable</b>/<b>Purchase R2</b>. Den gratis plan er rigelig. Cloudflare kan bede om et betalingskort, men det koster ikke noget ved så lille et forbrug. Kør derefter kommandoen igen.</div>
+    </div>
+
+    <!-- TRIN 5 -->
+    <div class="step-card" data-step="5" id="i-trin5">
+      <div class="step-head"><div class="step-num">5</div><h3>Indsæt dine indstillinger og opret tabeller<small>ca. 2 min</small></h3>
+        <label class="check"><input type="checkbox" data-check="5" /> Klaret</label></div>
+      <p>Denne kommando skriver dit app-navn og database-id ind i appens opsætning. Tjek at felterne øverst er udfyldt – så står de rigtige værdier allerede i kommandoen.</p>
+      <div class="cmd" data-cmd>./scripts/setup-local.sh {name} {db}</div>
+      <div class="see"><b>Det skal du se:</b><pre>wrangler.toml opdateret (name={name}) og markeret som lokal.</pre></div>
+      <p>Opret tabellerne i databasen. Svar <b>y</b> (yes), hvis du bliver spurgt:</p>
+      <div class="cmd" data-cmd>npm run db:migrate:remote</div>
+      <div class="see"><b>Det skal du se:</b> en lille tabel, hvor alle linjer har et ✅.</div>
+    </div>
+
+    <!-- TRIN 6 -->
+    <div class="step-card" data-step="6" id="i-trin6">
+      <div class="step-head"><div class="step-num">6</div><h3>Læg appen ud på internettet<small>ca. 3 min</small></h3>
+        <label class="check"><input type="checkbox" data-check="6" /> Klaret</label></div>
+      <div class="cmd" data-cmd>npx wrangler pages project create {name} --production-branch main</div>
+      <div class="warn"><b>"Name already taken"?</b>Navnet er optaget af en anden. Vælg et andet i feltet <i>Navn på din app</i> (fx tilføj dit efternavn) og kør trin 5's første kommando igen, før du fortsætter.</div>
+      <p><b>Kun hvis du har en Claude-nøgle</b> (ellers spring over). Indsæt nøglen, når du bliver bedt om det – den vises ikke, mens du skriver:</p>
+      <div class="cmd" data-cmd>npx wrangler pages secret put ANTHROPIC_API_KEY --project-name {name}</div>
+      <p>Byg appen og læg den ud:</p>
+      <div class="cmd" data-cmd>npm run deploy</div>
+      <div class="see"><b>Det skal du se:</b> til sidst en linje med din adresse. Skriv den ned – det er din apps adresse.<pre>✨ Deployment complete! Take a peek over at https://….{name}.pages.dev</pre>Din faste adresse er <b>https://{name}.pages.dev</b></div>
+    </div>
+
+    <!-- TRIN 7 -->
+    <div class="step-card" data-step="7" id="i-trin7">
+      <div class="step-head"><div class="step-num">7</div><h3>Lås appen med login<small>i Cloudflares hjemmeside · ca. 7 min</small></h3>
+        <label class="check"><input type="checkbox" data-check="7" /> Klaret</label></div>
+      <div class="warn"><b>Vigtigt – spring ikke over</b>Uden dette trin virker appen ikke (den siger "Du er ikke logget ind"), og ingen andre end dem, du vælger, skal kunne se dit lager.</div>
+      <figure class="figure">
+        <svg viewBox="0 0 760 250" role="img" aria-label="Cloudflare Zero Trust: Access, Applications, Add an application">
+          <rect x="10" y="10" width="740" height="230" rx="14" class="svg-card"/>
+          <rect x="10" y="10" width="190" height="230" rx="14" class="svg-tint"/>
+          <text x="30" y="44" class="svg-text" font-size="14" font-weight="700">☁️ Zero Trust</text>
+          <g font-size="13" font-family="system-ui">
+            <text x="30" y="84" class="svg-muted">Overview</text>
+            <rect x="20" y="100" width="170" height="30" rx="8" fill="var(--wine-soft)"/><text x="30" y="120" fill="var(--wine)" font-weight="700">Access ▾</text>
+            <rect x="34" y="136" width="156" height="28" rx="8" fill="var(--wine)"/><text x="44" y="155" fill="#fff" font-weight="700">Applications</text>
+            <text x="44" y="186" class="svg-muted">Policies</text>
+            <text x="30" y="216" class="svg-muted">Settings</text>
+          </g>
+          <text x="230" y="52" class="svg-text" font-size="20" font-weight="700" font-family="Georgia,serif">Applications</text>
+          <rect x="580" y="30" width="150" height="36" rx="9" fill="var(--wine)"/><text x="655" y="53" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" font-family="system-ui">+ Add an application</text>
+          <g font-family="system-ui">
+            <rect x="230" y="90" width="150" height="120" rx="12" fill="none" stroke="var(--wine)" stroke-width="3"/>
+            <text x="305" y="138" font-size="30" text-anchor="middle">🖥️</text><text x="305" y="172" class="svg-text" font-size="14" font-weight="700" text-anchor="middle">Self-hosted</text>
+            <text x="305" y="192" class="svg-muted" font-size="11" text-anchor="middle">← vælg denne</text>
+            <rect x="395" y="90" width="150" height="120" rx="12" fill="none" stroke="var(--line)"/><text x="470" y="138" font-size="30" text-anchor="middle" opacity=".4">🧩</text><text x="470" y="172" class="svg-muted" font-size="14" text-anchor="middle">SaaS</text>
+            <rect x="560" y="90" width="150" height="120" rx="12" fill="none" stroke="var(--line)"/><text x="635" y="138" font-size="30" text-anchor="middle" opacity=".4">🔒</text><text x="635" y="172" class="svg-muted" font-size="14" text-anchor="middle">Private</text>
+          </g>
+        </svg>
+        <figcaption>Cloudflares skærme ændrer sig af og til, så knapperne kan se lidt anderledes ud – men navnene plejer at være de samme.</figcaption>
+      </figure>
+      <ol class="steps">
+        <li>Gå til <b>dash.cloudflare.com</b> og vælg <b>Zero Trust</b> i menuen til venstre. Første gang skal du vælge et <b>team-navn</b> (fx dit efternavn) og planen <b>Free</b>. Cloudflare kan bede om et betalingskort – Free-planen koster ikke noget.</li>
+        <li>Gå til <b>Access → Applications</b> og tryk <b>Add an application</b>. Vælg <b>Self-hosted</b>.</li>
+        <li><b>Application name:</b> skriv <code>Vinlager</code>. <b>Session Duration:</b> vælg <b>1 month</b>.</li>
+        <li>Under <b>Application domain</b> tilføj to linjer:<br/><code>{name}.pages.dev</code><br/><code>*.{name}.pages.dev</code></li>
+        <li>Under <b>Policies</b> lav en ny politik: navn <code>Familie</code>, Action <b>Allow</b>, Include → <b>Emails</b> → skriv din e-mail og fx din kærestes.</li>
+        <li>Under login-metoder skal <b>One-time PIN</b> være slået til. Tryk <b>Save</b>.</li>
+      </ol>
+      <div class="see"><b>Test det:</b> åbn <b>https://{name}.pages.dev</b> på computeren. Du skal se en Cloudflare-side, der beder om din e-mail. Skriv den, find koden i din mail – og så er du inde i dit tomme vinlager. 🎉</div>
+    </div>
+
+    <!-- TRIN 8 -->
+    <div class="step-card" data-step="8" id="i-iphone">
+      <div class="step-head"><div class="step-num">8</div><h3>Installér på iPhone og iPad<small>ca. 2 min pr. enhed</small></h3>
+        <label class="check"><input type="checkbox" data-check="8" /> Klaret</label></div>
+      <p>Du skal ikke hente noget i App Store. Appen "installeres" fra Safari:</p>
+      <figure class="figure">
+        <svg viewBox="0 0 760 340" role="img" aria-label="Tre trin: Del-knap i Safari, Føj til hjemmeskærm, ikon på hjemmeskærmen">
+          <g transform="translate(20 10)">
+            <rect width="210" height="300" rx="28" fill="#1d1416"/><rect x="8" y="8" width="194" height="284" rx="22" style="fill:var(--bg)"/>
+            <rect x="22" y="26" width="166" height="26" rx="13" class="svg-tint"/><text x="105" y="44" text-anchor="middle" class="svg-muted" font-size="11">{name}.pages.dev</text>
+            <text x="22" y="90" class="svg-text" font-size="18" font-weight="700" font-family="Georgia,serif">Lager</text>
+            <rect x="22" y="104" width="166" height="40" rx="9" class="svg-card"/><rect x="22" y="152" width="166" height="40" rx="9" class="svg-card"/>
+            <rect x="8" y="238" width="194" height="54" class="svg-tint"/>
+            <g class="svg-muted" font-size="16" text-anchor="middle"><text x="40" y="272">‹</text><text x="72" y="272">›</text><text x="138" y="272">📖</text><text x="170" y="272">⧉</text></g>
+            <circle cx="105" cy="265" r="19" fill="none" stroke="#7b1e3a" stroke-width="3"/>
+            <path d="M105 256v14M99 262l6-6 6 6M98 266v7h14v-7" stroke="#2b6cb0" stroke-width="2" fill="none"/>
+            <text x="105" y="322" text-anchor="middle" class="svg-text" font-size="19" font-weight="700">1. Tryk Del-knappen</text>
+          </g>
+          <g transform="translate(275 10)">
+            <rect width="210" height="300" rx="28" fill="#1d1416"/><rect x="8" y="8" width="194" height="284" rx="22" style="fill:var(--bg)"/>
+            <rect x="8" y="90" width="194" height="202" rx="16" class="svg-card"/>
+            <g font-size="12" font-family="system-ui" class="svg-text">
+              <text x="24" y="124">Kopiér</text><line x1="24" y1="136" x2="186" y2="136" stroke="var(--line)"/>
+              <text x="24" y="158">Føj til læseliste</text><line x1="24" y1="170" x2="186" y2="170" stroke="var(--line)"/>
+              <rect x="16" y="178" width="178" height="34" rx="8" fill="var(--wine-soft)" stroke="#7b1e3a" stroke-width="2"/>
+              <text x="24" y="200" font-weight="700">Føj til hjemmeskærm</text><text x="176" y="200" text-anchor="end">⊞</text>
+              <text x="24" y="238">Markér</text><line x1="24" y1="250" x2="186" y2="250" stroke="var(--line)"/>
+              <text x="24" y="272" class="svg-muted">Udskriv</text>
+            </g>
+            <text x="105" y="322" text-anchor="middle" class="svg-text" font-size="19" font-weight="700">2. Føj til hjemmeskærm</text>
+          </g>
+          <g transform="translate(530 10)">
+            <rect width="210" height="300" rx="28" fill="#1d1416"/><rect x="8" y="8" width="194" height="284" rx="22" fill="#5a6e8c"/>
+            <g opacity=".55"><rect x="26" y="40" width="38" height="38" rx="10" fill="#fff"/><rect x="86" y="40" width="38" height="38" rx="10" fill="#fff"/><rect x="146" y="40" width="38" height="38" rx="10" fill="#fff"/><rect x="26" y="104" width="38" height="38" rx="10" fill="#fff"/></g>
+            <g transform="translate(86 104)">
+              <rect width="38" height="38" rx="10" fill="#7b1e3a"/>
+              <path d="M13 8h12c.3 4.5.3 8.3-1.5 11.3-1 1.8-2.6 2.9-3.9 3.3v8h3.3c.8 0 1.4.6 1.4 1.4v.1H14v-.1c0-.8.6-1.4 1.4-1.4h3.3v-8c-1.4-.4-2.9-1.5-3.9-3.3-1.8-3-1.8-6.8-1.5-11.3z" fill="#faf7f4"/>
+            </g>
+            <circle cx="105" cy="123" r="28" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 4"/>
+            <text x="105" y="158" text-anchor="middle" fill="#fff" font-size="9.5" font-family="system-ui">Vinlager</text>
+            <text x="105" y="322" text-anchor="middle" class="svg-text" font-size="19" font-weight="700">3. Åbn fra ikonet</text>
+          </g>
+        </svg>
+      </figure>
+      <ol class="steps">
+        <li>Åbn <b>Safari</b> på iPhonen (det skal være Safari – ikke Chrome) og gå til <b>https://{name}.pages.dev</b>.</li>
+        <li>Log ind med din e-mail og koden fra mailen.</li>
+        <li>Tryk på <b>Del-knappen</b> (firkanten med pilen op) nederst.</li>
+        <li>Rul ned og tryk <b>Føj til hjemmeskærm</b> → <b>Tilføj</b>.</li>
+        <li>Åbn appen fra det nye vinglas-ikon og prøv at scanne en flaske. Telefonen spørger om lov til kameraet – tryk <b>Tillad</b>.</li>
+      </ol>
+      <div class="tip"><b>Flere i husstanden?</b>De gør præcis det samme på deres egen telefon. Deres e-mail skal bare være skrevet ind i trin 7.</div>
+    </div>
+
+    <!-- TRIN 9 -->
+    <div class="step-card" data-step="9" id="i-trin9">
+      <div class="step-head"><div class="step-num">9</div><h3>Sæt navne på brugerne<small>i appen · 1 min</small></h3>
+        <label class="check"><input type="checkbox" data-check="9" /> Klaret</label></div>
+      <p>I appen: <b>📊 Statistik → ⚙︎ Indstillinger</b>. Skriv et navn ud for hver e-mail og tryk <b>Gem</b>. Så står der "Jonas" og ikke "jonas.k" ved lagerposterne.</p>
+      <div class="see"><b>Færdig!</b> Du har nu dit eget vinlager. 🍷</div>
+    </div>
+  </section>
+
+  <section class="chapter" id="i-opdater" data-title="Hent opdateringer">
+    <h2>Hent opdateringer senere</h2>
+    <p>Når appen er blevet forbedret, henter du den nye version sådan. Åbn terminalen (Git Bash / Terminal) og kør:</p>
+    <div class="cmd" data-cmd>cd vin-app
+./scripts/update.sh
+npm run db:migrate:remote
+npm run deploy</div>
+    <p>Scriptet henter den nye version og sørger for, at dit eget app-navn og database-id bliver ved med at stå der. <code>db:migrate:remote</code> opdaterer databasen, hvis der er nye felter – den er sikker at køre hver gang.</p>
+    <div class="tip"><b>Se det på telefonen</b>Luk appen helt og åbn den igen – så henter den den nye version.</div>
+  </section>
+
+  <section class="chapter" id="i-fejl" data-title="Hvis noget går galt">
+    <h2>Hvis noget går galt</h2>
+    <details class="acc"><summary><span class="ico">🚫</span><span class="t">"command not found" (git, node, npx)</span></summary>
+      <div class="body"><p>Programmet er ikke installeret, eller terminalen skal genstartes. Luk terminalen og åbn den igen. Hjælper det ikke, så genstart computeren og prøv <a href="#i-trin2">trin 2</a> igen.</p></div></details>
+    <details class="acc"><summary><span class="ico">📁</span><span class="t">"No such file or directory" / "Could not read package.json"</span></summary>
+      <div class="body"><p>Du står ikke i appens mappe. Skriv <code>cd vin-app</code> og prøv igen.</p></div></details>
+    <details class="acc"><summary><span class="ico">🪟</span><span class="t">"./scripts/setup-local.sh" virker ikke på Windows</span></summary>
+      <div class="body"><p>Sørg for, at du bruger <b>Git Bash</b> og ikke PowerShell eller Kommandoprompt. Git Bash findes i Start-menuen efter du har installeret Git.</p></div></details>
+    <details class="acc"><summary><span class="ico">🗄️</span><span class="t">"database not found" eller fejl om database_id</span></summary>
+      <div class="body"><p>Database-id'et er forkert. Find det igen med kommandoen nedenfor, ret feltet øverst og kør trin 5 igen.</p>
+      <div class="cmd" data-cmd>npx wrangler d1 list</div></div></details>
+    <details class="acc"><summary><span class="ico">🔒</span><span class="t">Appen siger "Du er ikke logget ind"</span></summary>
+      <div class="body"><p>Låsen i <a href="#i-trin7">trin 7</a> mangler eller dækker ikke adressen. Tjek at begge domæner står der – også den med <code>*.</code> foran. Det kan tage et minut, før ændringer virker.</p></div></details>
+    <details class="acc"><summary><span class="ico">📷</span><span class="t">Scanning giver en fejl</span></summary>
+      <div class="body"><p>Fejlboksen fortæller på dansk, hvad der er galt. De mest almindelige:</p>
+        <ul>
+          <li><b>Dagens gratis scanninger er brugt</b> – vent til i morgen (nulstilles kl. 01:00) eller udfyld selv.</li>
+          <li><b>Claude-kontoen har ingen API-kredit</b> – køb kredit på console.anthropic.com under samme organisation som nøglen.</li>
+          <li><b>Claude-nøglen virker ikke</b> – opret en ny nøgle og kør kommandoen med <code>ANTHROPIC_API_KEY</code> fra trin 6 igen, efterfulgt af <code>npm run deploy</code>.</li>
+        </ul></div></details>
+    <details class="acc"><summary><span class="ico">🆘</span><span class="t">Jeg sidder helt fast</span></summary>
+      <div class="body"><p>Tag et skærmbillede af terminalen (hele fejlteksten) og send det til den, der har lavet appen. Skriv også, hvilket trin du var på.</p></div></details>
+  </section>
+</section>
+
+<!-- ======================================================================
+     TEKNIK
+     ====================================================================== -->
+<section class="panel" id="panel-teknik" data-panel="teknik">
+
+  <section class="chapter" id="t-overblik" data-title="Arkitektur">
+    <div class="eyebrow">Teknisk gennemgang</div>
+    <h2>Arkitektur</h2>
+    <p class="lead">Vinlager er en Progressive Web App (PWA) på Cloudflare. Frontend er en statisk Svelte-app; API'et kører som Pages Functions tæt på brugeren. Data ligger i D1 (SQLite), fotos i R2, og adgang styres af Cloudflare Access foran det hele.</p>
+    <figure class="figure">
+      <svg viewBox="0 0 900 500" role="img" aria-label="Arkitekturdiagram">
+        <defs>
+          <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--muted)"/></marker>
+          <linearGradient id="cf" x1="0" x2="1"><stop offset="0" stop-color="#f6821f" stop-opacity=".12"/><stop offset="1" stop-color="#fbad41" stop-opacity=".06"/></linearGradient>
+        </defs>
+        <!-- Enheder -->
+        <g font-family="system-ui">
+          <rect x="20" y="150" width="130" height="170" rx="16" class="svg-card"/>
+          <text x="85" y="200" font-size="34" text-anchor="middle">📱</text>
+          <text x="85" y="236" class="svg-text" font-size="14" font-weight="700" text-anchor="middle">iPhone / iPad</text>
+          <text x="85" y="256" class="svg-muted" font-size="11" text-anchor="middle">Safari-PWA</text>
+          <text x="85" y="274" class="svg-muted" font-size="11" text-anchor="middle">Service worker</text>
+          <text x="85" y="292" class="svg-muted" font-size="11" text-anchor="middle">(offline-cache)</text>
+        </g>
+        <!-- Cloudflare-boks -->
+        <rect x="190" y="20" width="690" height="360" rx="22" fill="url(#cf)" stroke="#f6821f" stroke-opacity=".5" stroke-dasharray="6 5"/>
+        <text x="212" y="48" font-size="14" font-weight="700" fill="#e57514" font-family="system-ui">☁️ Cloudflare</text>
+        <g font-family="system-ui">
+          <rect x="210" y="150" width="140" height="170" rx="16" class="svg-card" style="stroke:var(--wine);stroke-width:2"/>
+          <text x="280" y="198" font-size="30" text-anchor="middle">🔐</text>
+          <text x="280" y="232" class="svg-text" font-size="14" font-weight="700" text-anchor="middle">Access</text>
+          <text x="280" y="252" class="svg-muted" font-size="11" text-anchor="middle">e-mail + engangskode</text>
+          <text x="280" y="270" class="svg-muted" font-size="11" text-anchor="middle">sætter bruger-header</text>
+          <rect x="400" y="70" width="200" height="110" rx="16" class="svg-card"/>
+          <text x="420" y="104" class="svg-text" font-size="14" font-weight="700">📄 Pages (statisk)</text>
+          <text x="420" y="126" class="svg-muted" font-size="11.5">Svelte-app (Vite-build)</text>
+          <text x="420" y="144" class="svg-muted" font-size="11.5">manifest, ikoner, sw.js</text>
+          <text x="420" y="162" class="svg-muted" font-size="11.5">manual.html</text>
+          <rect x="400" y="230" width="200" height="140" rx="16" class="svg-card"/>
+          <text x="420" y="264" class="svg-text" font-size="14" font-weight="700">⚡ Pages Functions</text>
+          <text x="420" y="286" class="svg-muted" font-size="11.5">/api/* (TypeScript)</text>
+          <text x="420" y="304" class="svg-muted" font-size="11.5">FIFO, statistik, scan</text>
+          <text x="420" y="322" class="svg-muted" font-size="11.5">_middleware: bruger</text>
+          <text x="420" y="340" class="svg-muted" font-size="11.5">+ venlige fejl</text>
+          <rect x="660" y="60" width="200" height="74" rx="14" class="svg-card"/>
+          <text x="680" y="92" class="svg-text" font-size="14" font-weight="700">🗄️ D1 (SQLite)</text>
+          <text x="680" y="114" class="svg-muted" font-size="11.5">vine, poster, smagsnoter</text>
+          <rect x="660" y="152" width="200" height="74" rx="14" class="svg-card"/>
+          <text x="680" y="184" class="svg-text" font-size="14" font-weight="700">🖼️ R2</text>
+          <text x="680" y="206" class="svg-muted" font-size="11.5">etiketfotos (labels/*.jpg)</text>
+          <rect x="660" y="244" width="200" height="74" rx="14" class="svg-card"/>
+          <text x="680" y="276" class="svg-text" font-size="14" font-weight="700">✨ Workers AI</text>
+          <text x="680" y="298" class="svg-muted" font-size="11.5">Gemma 4 · gratis kvote</text>
+          <rect x="660" y="408" width="200" height="74" rx="14" class="svg-card" style="stroke-dasharray:5 4"/>
+          <text x="680" y="440" class="svg-text" font-size="14" font-weight="700">🤖 Claude API</text>
+          <text x="680" y="462" class="svg-muted" font-size="11.5">valgfri · Anthropic</text>
+        </g>
+        <g stroke-width="2" class="svg-line">
+          <path d="M150 235h56" marker-end="url(#a2)"/>
+          <path d="M350 220 L396 140" marker-end="url(#a2)"/>
+          <path d="M350 250 L396 290" marker-end="url(#a2)"/>
+          <path d="M600 280 C630 280 630 100 656 97" marker-end="url(#a2)"/>
+          <path d="M600 290 C635 290 635 190 656 189" marker-end="url(#a2)"/>
+          <path d="M600 300 C630 300 630 281 656 281" marker-end="url(#a2)"/>
+          <path d="M600 330 C640 330 630 445 656 445" marker-end="url(#a2)" stroke-dasharray="5 4"/>
+        </g>
+      </svg>
+    </figure>
+  </section>
+
+  <section class="chapter" id="t-tech" data-title="Teknologier">
+    <h2>Teknologier</h2>
+    <p>Tryk på hver del for at se, hvad den bruges til, og hvorfor den er valgt.</p>
+    <details class="acc"><summary><span class="ico">🐙</span><span class="t">GitHub<small>Kode, versionering og auto-deploy</small></span></summary>
+      <div class="body">
+        <p>Koden ligger i det private repo <code>pkretzmann/vin-app</code>. Andre installationer er <b>forks</b>, som henter opdateringer fra <code>upstream</code> med <code>scripts/update.sh</code>.</p>
+        <ul>
+          <li><b>GitHub Action</b> (<code>.github/workflows/deploy.yml</code>): ved push til <code>main</code> kører den <code>npm ci</code> → <code>npm run check</code> → indsætter projektnavn og database-id i <code>wrangler.toml</code> → build → <code>wrangler d1 migrations apply --remote</code> → <code>wrangler pages deploy</code>.</li>
+          <li>Kræver secrets <code>CLOUDFLARE_API_TOKEN</code> (Pages Edit + D1 Edit), <code>CLOUDFLARE_ACCOUNT_ID</code>, <code>D1_DATABASE_ID</code>; valgfri variabel <code>PAGES_PROJECT_NAME</code>. Mangler de (fx i en fork), springes deploy over.</li>
+          <li><code>.gitattributes</code> sikrer LF-linjeskift, så shell-scripts virker på Windows.</li>
+        </ul>
+      </div></details>
+    <details class="acc"><summary><span class="ico">📄</span><span class="t">Cloudflare Pages<small>Hosting af app og API</small></span></summary>
+      <div class="body">
+        <p>Pages serverer den byggede frontend fra <code>dist/</code> og kører alt under <code>functions/</code> som serverless funktioner på samme domæne (ingen CORS). Projektet er oprettet som <i>direct upload</i>, derfor deployes med <code>wrangler pages deploy</code> (lokalt eller fra GitHub Action).</p>
+        <p><code>public/_headers</code> sætter cache: hashede assets er <code>immutable</code>, mens <code>index.html</code> og <code>sw.js</code> er <code>no-cache</code>.</p>
+      </div></details>
+    <details class="acc"><summary><span class="ico">⚡</span><span class="t">Pages Functions<small>REST-API i TypeScript</small></span></summary>
+      <div class="body">
+        <p>Fil-baseret routing under <code>functions/api/</code>. Fælles logik ligger i <code>shared/</code> (uden for <code>functions/</code>, så den ikke bliver til routes) og bundles af wrangler/esbuild.</p>
+        <ul>
+          <li><code>_middleware.ts</code> læser <code>Cf-Access-Authenticated-User-Email</code>, sætter <code>data.user</code> og omsætter uventede fejl til dansk JSON.</li>
+          <li><code>shared/stock.ts</code>: køb og FIFO-udligning. <code>shared/recognize.ts</code>: genkendelse. <code>shared/errors.ts</code>: venlige fejl.</li>
+        </ul>
+      </div></details>
+    <details class="acc"><summary><span class="ico">🗄️</span><span class="t">Cloudflare D1<small>SQLite-database med migreringer</small></span></summary>
+      <div class="body">
+        <p>Skemaet styres af <code>migrations/</code> via <code>wrangler d1 migrations apply</code>, som husker kørte migreringer i tabellen <code>d1_migrations</code>.</p>
+        <ul>
+          <li><code>0001_initial.sql</code> – grundskema (idempotent med <code>IF NOT EXISTS</code>, så ældre databaser oprettet med <code>schema.sql</code> kan migreres).</li>
+          <li><code>0002_style_age_bottled.sql</code> – stil, alder, aftapningsår.</li>
+          <li><code>0003_user_names.sql</code> – visningsnavne.</li>
+        </ul>
+        <p>Skrivninger, der hører sammen (fx udtag + udligninger + smagsnote), sendes som én <code>DB.batch()</code>, der er transaktionel.</p>
+      </div></details>
+    <details class="acc"><summary><span class="ico">🖼️</span><span class="t">Cloudflare R2<small>Lager til etiketfotos</small></span></summary>
+      <div class="body"><p>Fotos gemmes som <code>labels/&lt;uuid&gt;.jpg</code> (binding <code>PHOTOS</code>) og serveres via <code>/api/photo/…</code> med lang, privat cache. Fotoet gemmes parallelt med genkendelsen og bevares også, hvis genkendelsen fejler, så "Udfyld selv" kan bruge det. Billeder skaleres i browseren til maks. 1568 px før upload.</p></div></details>
+    <details class="acc"><summary><span class="ico">🔐</span><span class="t">Cloudflare Access (Zero Trust)<small>Login og sikkerhed</small></span></summary>
+      <div class="body">
+        <p>Access ligger foran hele domænet (inkl. <code>*.</code>-preview-domæner) og tillader kun navngivne e-mails med one-time PIN. Efter login sætter Access headeren <code>Cf-Access-Authenticated-User-Email</code>, som API'et bruger som bruger-id. Uden header svarer API'et 401.</p>
+        <div class="warn"><b>Sæt aldrig DEV_USER i produktion</b><code>DEV_USER</code> (i <code>.dev.vars</code>) erstatter Access-headeren lokalt og må kun bruges under udvikling.</div>
+      </div></details>
+    <details class="acc"><summary><span class="ico">✨</span><span class="t">Workers AI og Claude<small>Genkendelse af etiketter</small></span></summary>
+      <div class="body">
+        <p><code>SCAN_PROVIDER</code> i <code>wrangler.toml</code> styrer udbyder:</p>
+        <ul>
+          <li><b>auto</b> (standard): Workers AI (<code>WORKERS_AI_MODEL</code>, standard <code>@cf/google/gemma-4-26b-a4b-it</code>); fejler den, og der er en <code>ANTHROPIC_API_KEY</code>, bruges Claude (<code>CLAUDE_MODEL</code>).</li>
+          <li><b>workers-ai</b> / <b>claude</b>: kun den ene.</li>
+        </ul>
+        <p>Workers AI prøves i tre formater (struktureret JSON → almindelig prompt → separat <code>image</code>-felt); brugt dagskvote afbryder straks. Claude kaldes med tvunget tool use (<code>registrer_vin</code>), så svaret altid følger skemaet. Begge svar normaliseres af samme funktion.</p>
+        <figure class="figure" style="box-shadow:none">
+          <svg viewBox="0 0 760 170" role="img" aria-label="Genkendelsesflow med fallback">
+            <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--muted)"/></marker></defs>
+            <g font-family="system-ui" font-size="12.5">
+              <rect x="10" y="55" width="120" height="56" rx="12" class="svg-card"/><text x="70" y="88" text-anchor="middle" class="svg-text" font-weight="700">📷 Foto</text>
+              <rect x="180" y="55" width="160" height="56" rx="12" class="svg-card" style="stroke:var(--ok);stroke-width:2"/><text x="260" y="80" text-anchor="middle" class="svg-text" font-weight="700">Workers AI</text><text x="260" y="98" text-anchor="middle" class="svg-muted" font-size="11">gratis</text>
+              <rect x="400" y="10" width="160" height="56" rx="12" class="svg-card" style="stroke-dasharray:5 4"/><text x="480" y="35" text-anchor="middle" class="svg-text" font-weight="700">Claude</text><text x="480" y="53" text-anchor="middle" class="svg-muted" font-size="11">hvis nøgle findes</text>
+              <rect x="610" y="55" width="140" height="56" rx="12" class="svg-card"/><text x="680" y="80" text-anchor="middle" class="svg-text" font-weight="700">normalize()</text><text x="680" y="98" text-anchor="middle" class="svg-muted" font-size="11">+ match mod lager</text>
+              <rect x="400" y="110" width="160" height="50" rx="12" fill="color-mix(in srgb, var(--bad) 10%, var(--card))" stroke="color-mix(in srgb, var(--bad) 40%, transparent)"/><text x="480" y="140" text-anchor="middle" fill="var(--bad)" font-weight="700">Dansk fejl + foto</text>
+            </g>
+            <g stroke-width="2" class="svg-line">
+              <path d="M130 83h46" marker-end="url(#a3)"/>
+              <path d="M340 75 C380 75 370 38 396 38" marker-end="url(#a3)"/><text x="350" y="50" class="svg-muted" font-size="10.5" stroke="none">fejl</text>
+              <path d="M340 83 C460 83 520 83 606 83" marker-end="url(#a3)"/><text x="440" y="100" class="svg-muted" font-size="10.5" stroke="none">ok</text>
+              <path d="M560 38 C590 38 585 70 606 74" marker-end="url(#a3)"/>
+              <path d="M480 66v40" marker-end="url(#a3)"/>
+            </g>
+          </svg>
+        </figure>
+      </div></details>
+    <details class="acc"><summary><span class="ico">🧡</span><span class="t">Svelte 5, Vite og TypeScript<small>Frontend</small></span></summary>
+      <div class="body">
+        <ul>
+          <li><b>Svelte 5</b> med runes (<code>$state</code>, <code>$derived</code>, <code>$effect</code>). Hash-router i <code>src/lib/router.svelte.ts</code>, så der ikke kræves server-konfiguration.</li>
+          <li><b>Vite</b> bygger til <code>dist/</code> og proxyer <code>/api</code> til <code>wrangler pages dev</code> (port 8788) under udvikling.</li>
+          <li><b>TypeScript</b> overalt; typer deles mellem frontend og backend i <code>shared/types.ts</code>. <code>npm run check</code> kører svelte-check og tsc.</li>
+        </ul>
+      </div></details>
+    <details class="acc"><summary><span class="ico">📶</span><span class="t">PWA og service worker<small>App-oplevelse og offline</small></span></summary>
+      <div class="body">
+        <p><code>manifest.webmanifest</code> + Apple-meta-tags giver fuldskærm, ikon og splash-skærme (genereret af <code>scripts/splash.py</code>). <code>public/sw.js</code>:</p>
+        <ul>
+          <li>Navigation: network-first med cachet <code>index.html</code> som fallback.</li>
+          <li><code>/assets/*</code> og <code>/api/photo/*</code>: cache-first.</li>
+          <li><code>GET /api/wines|stats|placements|me</code>: network-first; fallback markeres med <code>x-from-cache</code>, som UI'et viser som offline-bånd.</li>
+          <li>Ved ændringer i sw.js bumpes <code>VERSION</code>.</li>
+        </ul>
+      </div></details>
+  </section>
+
+  <section class="chapter" id="t-struktur" data-title="Mappestruktur">
+    <h2>Mappestruktur</h2>
+<div class="tree"><span class="d">vin-app/</span>
+├── <span class="d">src/</span>                    <span class="c"># Svelte-frontend (dansk UI)</span>
+│   ├── <span class="d">views/</span>              <span class="c"># StockList, Scan, WineForm, WineDetail, Stats, Settings</span>
+│   ├── <span class="d">components/</span>         <span class="c"># StarRating, Sheet, WineCard, PurchaseFields, ErrorBox</span>
+│   └── <span class="d">lib/</span>                <span class="c"># api-klient, router, users, billedskalering, format, offline</span>
+├── <span class="d">functions/api/</span>          <span class="c"># Pages Functions = REST-API</span>
+│   ├── _middleware.ts     <span class="c"># bruger fra Access + fejlhåndtering</span>
+│   ├── scan.ts, stats.ts, users.ts, placements.ts, me.ts
+│   ├── <span class="d">wines/</span>              <span class="c"># liste/opret, [id]: hent/ret/slet, purchase, consume</span>
+│   └── <span class="d">photo/</span>[[key]].ts     <span class="c"># fotos fra R2</span>
+├── <span class="d">shared/</span>                 <span class="c"># types, server-hjælpere, stock (FIFO), recognize, errors</span>
+├── <span class="d">migrations/</span>             <span class="c"># D1-migreringer 0001–0003</span>
+├── <span class="d">public/</span>                 <span class="c"># sw.js, manifest, ikoner, splash/, _headers, manual.html</span>
+├── <span class="d">scripts/</span>                <span class="c"># setup-local.sh, update.sh, splash.py</span>
+├── <span class="d">.github/workflows/</span>      <span class="c"># deploy.yml (auto-deploy)</span>
+├── wrangler.toml           <span class="c"># bindinger: DB, PHOTOS, AI + vars</span>
+├── README.md, OPSAETNING.md
+└── package.json</div>
+  </section>
+
+  <section class="chapter" id="t-data" data-title="Datamodel">
+    <h2>Datamodel</h2>
+    <p>Beholdningen gemmes ikke som et tal – den er <b>summen af lagerposter</b>, præcis som vareposter i Business Central. Det giver fuld historik og gør FIFO-værdi og statistik mulig.</p>
+    <figure class="figure">
+      <svg viewBox="0 0 900 380" role="img" aria-label="Datamodel">
+        <defs><marker id="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 6h12M12 0 4 6 12 12" stroke="var(--muted)" fill="none" stroke-width="1.5"/></marker></defs>
+        <g font-family="ui-monospace,Menlo,monospace" font-size="11.5">
+          <g transform="translate(20 20)">
+            <rect width="220" height="330" rx="12" class="svg-card"/><rect width="220" height="34" rx="12" fill="var(--wine)"/><rect y="22" width="220" height="12" fill="var(--wine)"/>
+            <text x="14" y="23" fill="#fff" font-weight="700" font-size="13" font-family="system-ui">wine</text>
+            <g class="svg-text"><text x="14" y="56">🔑 id</text><text x="14" y="76">producer, name</text><text x="14" y="96">vintage</text><text x="14" y="116">type, style</text><text x="14" y="136">age_years, bottled_year</text><text x="14" y="156">country, region</text><text x="14" y="176">appellation, grapes</text><text x="14" y="196">drink_from, drink_to</text><text x="14" y="216">market_price(_date)</text><text x="14" y="236">photo_key → R2</text><text x="14" y="256">notes</text><text x="14" y="276">created_by</text><text x="14" y="296" class="svg-muted">created_at, updated_at</text></g>
+          </g>
+          <g transform="translate(330 20)">
+            <rect width="240" height="250" rx="12" class="svg-card"/><rect width="240" height="34" rx="12" fill="var(--wine)"/><rect y="22" width="240" height="12" fill="var(--wine)"/>
+            <text x="14" y="23" fill="#fff" font-weight="700" font-size="13" font-family="system-ui">stock_entry</text>
+            <g class="svg-text"><text x="14" y="56">🔑 id</text><text x="14" y="76">wine_id → wine</text><text x="14" y="96">entry_date</text><text x="14" y="116">entry_type</text><text x="24" y="134" class="svg-muted" font-size="10.5">purchase | consume | adjust</text><text x="14" y="154">quantity  (+ / −)</text><text x="14" y="174">unit_cost, store</text><text x="14" y="194">placement</text><text x="14" y="214">remaining  ≥ 0</text><text x="14" y="234">user</text></g>
+          </g>
+          <g transform="translate(330 285)">
+            <rect width="240" height="85" rx="12" class="svg-card"/><rect width="240" height="30" rx="12" fill="var(--wine-2)"/><rect y="20" width="240" height="10" fill="var(--wine-2)"/>
+            <text x="14" y="21" fill="#fff" font-weight="700" font-size="13" font-family="system-ui">stock_application</text>
+            <g class="svg-text"><text x="14" y="50">consume_entry_id</text><text x="14" y="68">purchase_entry_id, quantity</text></g>
+          </g>
+          <g transform="translate(660 20)">
+            <rect width="220" height="190" rx="12" class="svg-card"/><rect width="220" height="34" rx="12" fill="var(--wine)"/><rect y="22" width="220" height="12" fill="var(--wine)"/>
+            <text x="14" y="23" fill="#fff" font-weight="700" font-size="13" font-family="system-ui">tasting</text>
+            <g class="svg-text"><text x="14" y="56">🔑 id</text><text x="14" y="76">stock_entry_id</text><text x="14" y="96">wine_id → wine</text><text x="14" y="116">tasting_date, user</text><text x="14" y="136">rating 1–10</text><text x="24" y="154" class="svg-muted" font-size="10.5">= halve stjerner</text><text x="14" y="174">note, food</text></g>
+          </g>
+          <g transform="translate(660 240)">
+            <rect width="220" height="90" rx="12" class="svg-card"/><rect width="220" height="30" rx="12" fill="var(--muted)"/><rect y="20" width="220" height="10" fill="var(--muted)"/>
+            <text x="14" y="21" fill="#fff" font-weight="700" font-size="13" font-family="system-ui">app_user</text>
+            <g class="svg-text"><text x="14" y="52">🔑 email</text><text x="14" y="72">display_name</text></g>
+          </g>
+        </g>
+        <g stroke-width="1.5" class="svg-line">
+          <path d="M240 100H326" marker-end="url(#crow)"/>
+          <path d="M450 270v12" marker-end="url(#crow)"/>
+          <path d="M570 110H656" marker-end="url(#crow)"/>
+          <path d="M240 60 C420 0 560 0 656 80" stroke-dasharray="4 4" marker-end="url(#crow)"/>
+        </g>
+      </svg>
+    </figure>
+  </section>
+
+  <section class="chapter" id="t-fifo" data-title="FIFO-værdiansættelse">
+    <h2>FIFO-værdiansættelse</h2>
+    <p>Hvert køb er en lagerpost med <code>remaining</code> (restantal). Et udtag udlignes mod de ældste køb først og registreres i <code>stock_application</code>. Er en placering valgt, udlignes først mod køb på den placering. Lagerværdi = Σ <code>remaining × unit_cost</code>. En <code>CHECK (remaining ≥ 0)</code> ruller hele batchen tilbage, hvis to personer tager den sidste flaske samtidig.</p>
+    <div class="demo">
+      <div class="demo-title">Interaktiv demo</div>
+      <p style="margin-top:0">Tre køb af samme vin til forskellige priser. Træk i skyderen for at drikke flasker – se hvilke køb der udlignes, og hvad kostprisen bliver.</p>
+      <div class="fifo-lots" id="lots"></div>
+      <label style="display:block;font-weight:600">Drukne flasker: <span id="fifoN">0</span>
+        <input type="range" id="fifoRange" min="0" max="10" value="0" /></label>
+      <div class="fifo-out">
+        <div><small>Kostpris for drukne</small><b id="fifoCost">0 kr.</b></div>
+        <div><small>Restværdi på lager</small><b id="fifoValue">0 kr.</b></div>
+        <div><small>Gennemsnit pr. drukket flaske</small><b id="fifoAvg">–</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="t-api" data-title="API">
+    <h2>API</h2>
+    <p>Alle endpoints ligger under <code>/api</code>, kræver Access-login og svarer med JSON. Fejl har formen <code>{ error, hint?, details?, code? }</code>.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Metode</th><th>Sti</th><th>Formål</th></tr></thead>
+      <tbody>
+        <tr><td><span class="method GET">GET</span></td><td><code>/wines?q=&amp;type=&amp;style=&amp;filter=</code></td><td>Liste med beholdning, FIFO-værdi, rating, placeringer. filter: instock | drinknow | all</td></tr>
+        <tr><td><span class="method POST">POST</span></td><td><code>/wines</code></td><td>Opret vin, evt. med første køb</td></tr>
+        <tr><td><span class="method GET">GET</span></td><td><code>/wines/:id</code></td><td>Vin + lagerposter + smagsnoter</td></tr>
+        <tr><td><span class="method PUT">PUT</span></td><td><code>/wines/:id</code></td><td>Delvis opdatering (markedspris sætter dato)</td></tr>
+        <tr><td><span class="method DELETE">DELETE</span></td><td><code>/wines/:id</code></td><td>Slet – kun uden lagerposter</td></tr>
+        <tr><td><span class="method POST">POST</span></td><td><code>/wines/:id/purchase</code></td><td>Køb (antal, pris, dato, sted, placering)</td></tr>
+        <tr><td><span class="method POST">POST</span></td><td><code>/wines/:id/consume</code></td><td>Udtag/regulering med FIFO + evt. smagsnote</td></tr>
+        <tr><td><span class="method POST">POST</span></td><td><code>/scan</code></td><td><code>{image}</code> eller <code>{photo_key, provider}</code> → felter + match</td></tr>
+        <tr><td><span class="method GET">GET</span></td><td><code>/scan</code></td><td>Hvilke genkendelses-udbydere er sat op</td></tr>
+        <tr><td><span class="method GET">GET</span></td><td><code>/stats</code></td><td>Totaler, værdi, forbrug, fordelinger</td></tr>
+        <tr><td><span class="method GET">GET</span></td><td><code>/placements</code></td><td>Kendte placeringer og købssteder</td></tr>
+        <tr><td><span class="method GET">GET</span> <span class="method PUT">PUT</span></td><td><code>/users</code></td><td>Brugere og visningsnavne</td></tr>
+        <tr><td><span class="method GET">GET</span></td><td><code>/me</code>, <code>/photo/labels/…</code></td><td>Aktuel bruger · etiketfoto fra R2</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="chapter" id="t-config" data-title="Konfiguration og scripts">
+    <h2>Konfiguration og scripts</h2>
+    <h3>wrangler.toml</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Nøgle</th><th>Type</th><th>Betydning</th></tr></thead>
+      <tbody>
+        <tr><td><code>DB</code></td><td>D1-binding</td><td>Databasen <code>vin-app</code> (id sættes lokalt af setup-local.sh)</td></tr>
+        <tr><td><code>PHOTOS</code></td><td>R2-binding</td><td>Bucket <code>vin-app-photos</code></td></tr>
+        <tr><td><code>AI</code></td><td>Workers AI-binding</td><td>Gratis genkendelse – kalder altid Cloudflare, også lokalt</td></tr>
+        <tr><td><code>SCAN_PROVIDER</code></td><td>var</td><td><code>auto</code> | <code>workers-ai</code> | <code>claude</code></td></tr>
+        <tr><td><code>WORKERS_AI_MODEL</code></td><td>var</td><td>Standard <code>@cf/google/gemma-4-26b-a4b-it</code></td></tr>
+        <tr><td><code>CLAUDE_MODEL</code></td><td>var</td><td>Standard <code>claude-sonnet-5-5</code></td></tr>
+        <tr><td><code>ANTHROPIC_API_KEY</code></td><td>secret</td><td>Valgfri – sættes med <code>wrangler pages secret put</code></td></tr>
+        <tr><td><code>DEV_USER</code></td><td>.dev.vars</td><td>Kun lokalt – erstatter Access-headeren</td></tr>
+      </tbody>
+    </table></div>
+    <h3>npm-scripts</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Kommando</th><th>Gør</th></tr></thead>
+      <tbody>
+        <tr><td><code>npm run dev</code></td><td>Vite-udviklingsserver (proxy til 8788)</td></tr>
+        <tr><td><code>npm run pages:dev</code></td><td>Byg + <code>wrangler pages dev</code> med lokal D1/R2</td></tr>
+        <tr><td><code>npm run check</code></td><td>svelte-check + TypeScript for frontend og functions</td></tr>
+        <tr><td><code>npm run db:migrate:local</code> / <code>:remote</code></td><td>Kør manglende D1-migreringer</td></tr>
+        <tr><td><code>npm run deploy</code></td><td>Byg og <code>wrangler pages deploy</code></td></tr>
+      </tbody>
+    </table></div>
+    <h3>Scripts</h3>
+    <ul>
+      <li><code>scripts/setup-local.sh &lt;navn&gt; &lt;db-id&gt;</code> – skriver projektnavn og database-id i <code>wrangler.toml</code> og markerer filen <code>skip-worktree</code>, så lokale værdier aldrig committes eller giver konflikter.</li>
+      <li><code>scripts/update.sh</code> – læser de lokale værdier, nulstiller filen, puller fra <code>upstream</code> (eller <code>origin</code>) og genanvender værdierne.</li>
+      <li><code>scripts/splash.py</code> – genererer iOS-splash-billeder og <code>&lt;link&gt;</code>-tags.</li>
+    </ul>
+  </section>
+
+  <section class="chapter" id="t-pipeline" data-title="Udvikling og deploy">
+    <h2>Udvikling og deploy</h2>
+    <figure class="figure">
+      <svg viewBox="0 0 900 150" role="img" aria-label="Deploy-pipeline">
+        <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--muted)"/></marker></defs>
+        <g font-family="system-ui" text-anchor="middle">
+          <g><rect x="10" y="35" width="130" height="80" rx="14" class="svg-card"/><text x="75" y="68" font-size="22">💻</text><text x="75" y="92" class="svg-text" font-size="12.5" font-weight="700">Cursor / Claude</text><text x="75" y="107" class="svg-muted" font-size="10.5">kode + commit</text></g>
+          <g><rect x="190" y="35" width="130" height="80" rx="14" class="svg-card"/><text x="255" y="68" font-size="22">🐙</text><text x="255" y="92" class="svg-text" font-size="12.5" font-weight="700">push til main</text><text x="255" y="107" class="svg-muted" font-size="10.5">GitHub</text></g>
+          <g><rect x="370" y="35" width="150" height="80" rx="14" class="svg-card"/><text x="445" y="68" font-size="22">✅</text><text x="445" y="92" class="svg-text" font-size="12.5" font-weight="700">npm ci + check</text><text x="445" y="107" class="svg-muted" font-size="10.5">GitHub Action</text></g>
+          <g><rect x="570" y="35" width="140" height="80" rx="14" class="svg-card"/><text x="640" y="68" font-size="22">🗄️</text><text x="640" y="92" class="svg-text" font-size="12.5" font-weight="700">D1-migreringer</text><text x="640" y="107" class="svg-muted" font-size="10.5">kun manglende</text></g>
+          <g><rect x="760" y="35" width="130" height="80" rx="14" class="svg-card" style="stroke:var(--ok);stroke-width:2"/><text x="825" y="68" font-size="22">🚀</text><text x="825" y="92" class="svg-text" font-size="12.5" font-weight="700">Pages deploy</text><text x="825" y="107" class="svg-muted" font-size="10.5">live</text></g>
+        </g>
+        <g stroke-width="2" class="svg-line"><path d="M140 75h46" marker-end="url(#a4)"/><path d="M320 75h46" marker-end="url(#a4)"/><path d="M520 75h46" marker-end="url(#a4)"/><path d="M710 75h46" marker-end="url(#a4)"/></g>
+      </svg>
+    </figure>
+    <p>Lokalt alternativ: <code>./scripts/update.sh</code> → <code>npm run db:migrate:remote</code> → <code>npm run deploy</code>.</p>
+  </section>
+
+  <section class="chapter" id="t-begr" data-title="Kendte begrænsninger">
+    <h2>Kendte begrænsninger</h2>
+    <ul>
+      <li>Ét lager pr. installation – familier får hver deres installation.</li>
+      <li>Etiketfotos fra afbrudte scanninger bliver liggende i R2 (ingen oprydning endnu).</li>
+      <li>Genkendelseskvaliteten for Gemma er ikke målt systematisk mod Claude.</li>
+      <li>Ingen Vivino-integration og intet AI-gæt på markedsværdi.</li>
+      <li>Access-sessionen i en hjemmeskærms-PWA kan i nogle tilfælde kræve genlogin oftere end den indstillede varighed.</li>
+    </ul>
+  </section>
+</section>
+
+  </main>
+</div>
+
+<footer>Vinlager · manual opdateret november 2026 · <a href="#" onclick="window.print();return false">Udskriv</a></footer>
+<button class="toTop" id="toTop" aria-label="Til toppen">↑</button>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('vinmanual:' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem('vinmanual:' + k, JSON.stringify(v)); } catch {} },
+  };
+
+  /* ---------- Tema ---------- */
+  const themeBtn = $('#theme');
+  function setTheme(t) { document.documentElement.dataset.theme = t; themeBtn.textContent = t === 'dark' ? '☀️' : '🌙'; }
+  setTheme(store.get('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  themeBtn.onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(t); store.set('theme', t); };
+
+  /* ---------- Faner + hash ---------- */
+  const panels = $$('.panel');
+  const tabOf = (id) => { const el = document.getElementById(id); const p = el && (el.classList.contains('panel') ? el : el.closest('.panel')); return p ? p.dataset.panel : null; };
+  let current = null;
+  function show(tab, anchor) {
+    const switched = current !== tab; current = tab;
+    panels.forEach((p) => p.classList.toggle('active', p.dataset.panel === tab));
+    $$('.tabs a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
+    if (switched) buildToc(tab);
+    if (anchor) {
+      const el = document.getElementById(anchor);
+      if (el) {
+        const acc = el.closest('details'); if (acc) acc.open = true;
+        requestAnimationFrame(() => el.scrollIntoView({ behavior: switched ? 'instant' : 'smooth', block: 'start' }));
+        const ch = el.closest('.chapter') || el; ch.classList.remove('hit'); void ch.offsetWidth; ch.classList.add('hit');
+      }
+    } else window.scrollTo({ top: 0 });
+  }
+  function route() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return show('bruger');
+    if (['bruger', 'installation', 'teknik'].includes(id)) return show(id);
+    const t = tabOf(id); show(t || 'bruger', t ? id : null);
+  }
+  addEventListener('hashchange', route);
+
+  /* ---------- Indholdsfortegnelse + scrollspy ---------- */
+  const toc = $('#toc');
+  let spy;
+  function buildToc(tab) {
+    const chapters = $$(`#panel-${tab} .chapter`);
+    toc.innerHTML = '<b>' + { bruger: 'Brugervejledning', installation: 'Installation', teknik: 'Teknik' }[tab] + '</b>' +
+      chapters.map((c) => `<a href="#${c.id}" data-for="${c.id}">${c.dataset.title}</a>`).join('');
+    if (spy) spy.disconnect();
+    spy = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) $$('a', toc).forEach((a) => a.classList.toggle('active', a.dataset.for === e.target.id)); });
+    }, { rootMargin: '-140px 0px -65% 0px' });
+    chapters.forEach((c) => spy.observe(c));
+  }
+
+  /* ---------- Søgning ---------- */
+  const q = $('#q'), results = $('#results');
+  const index = $$('.chapter').map((c) => ({ id: c.id, title: c.dataset.title, tab: c.closest('.panel').dataset.panel, text: c.textContent.replace(/\s+/g, ' ') }));
+  const tabName = { bruger: 'Brugervejledning', installation: 'Installation', teknik: 'Teknik' };
+  q.addEventListener('input', () => {
+    const term = q.value.trim().toLowerCase();
+    if (term.length < 2) { results.classList.remove('open'); return; }
+    const hits = index.filter((i) => i.text.toLowerCase().includes(term) || i.title.toLowerCase().includes(term)).slice(0, 10);
+    results.innerHTML = hits.length ? hits.map((h) => {
+      const pos = h.text.toLowerCase().indexOf(term);
+      const snip = pos >= 0 ? '…' + h.text.slice(Math.max(0, pos - 30), pos + 60) + '…' : '';
+      return `<a href="#${h.id}">${h.title}<small>${tabName[h.tab]} · ${snip.replace(/[<>]/g, '')}</small></a>`;
+    }).join('') : '<div class="none">Ingen resultater</div>';
+    results.classList.add('open');
+  });
+  results.addEventListener('click', () => { results.classList.remove('open'); q.value = ''; });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.search')) results.classList.remove('open'); });
+  q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const a = $('a', results); if (a) { a.click(); location.hash = a.getAttribute('href'); } } if (e.key === 'Escape') results.classList.remove('open'); });
+
+  /* ---------- Styresystem ---------- */
+  function setOs(os) { document.body.dataset.os = os; $$('[data-os-btn]').forEach((b) => b.classList.toggle('on', b.dataset.osBtn === os)); store.set('os', os); }
+  $$('[data-os-btn]').forEach((b) => (b.onclick = () => setOs(b.dataset.osBtn)));
+  setOs(store.get('os', /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? 'mac' : 'win'));
+
+  /* ---------- Personlige felter → kommandoer ---------- */
+  const fields = { gh: $('#f-gh'), name: $('#f-name'), db: $('#f-db') };
+  const placeholder = { gh: 'dit-github-navn', name: 'dit-app-navn', db: 'dit-database-id' };
+  const cmdNodes = $$('[data-cmd], .see, ol.steps li, .figure svg text').filter((el) => /\{(gh|name|db)\}/.test(el.innerHTML));
+  cmdNodes.forEach((el) => (el.dataset.tpl = el.innerHTML));
+  function clean(k, v) { v = v.trim(); if (k === 'name') v = v.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-'); return v; }
+  function render() {
+    const val = (k) => clean(k, fields[k].value) || placeholder[k];
+    cmdNodes.forEach((el) => {
+      el.innerHTML = el.dataset.tpl.replace(/\{(gh|name|db)\}/g, (_, k) => el.tagName === 'text' ? val(k) : `<span class="var">${val(k)}</span>`);
+      if (el.hasAttribute('data-cmd')) addCopy(el);
+    });
+  }
+  Object.entries(fields).forEach(([k, inp]) => {
+    inp.value = store.get('f-' + k, '');
+    inp.addEventListener('input', () => { store.set('f-' + k, inp.value); render(); });
+  });
+  if (!fields.name.value && fields.gh.value) fields.name.value = 'vin-app-' + clean('name', fields.gh.value);
+
+  /* ---------- Kopiér-knapper ---------- */
+  function addCopy(el) {
+    if ($('.copy', el)) return;
+    const b = document.createElement('button');
+    b.className = 'copy'; b.type = 'button'; b.textContent = 'Kopiér';
+    b.onclick = async () => {
+      const text = [...el.childNodes].filter((n) => n !== b).map((n) => n.textContent).join('').trim();
+      try { await navigator.clipboard.writeText(text); }
+      catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+      b.textContent = 'Kopieret ✓'; b.classList.add('done');
+      setTimeout(() => { b.textContent = 'Kopiér'; b.classList.remove('done'); }, 1800);
+    };
+    el.appendChild(b);
+  }
+  $$('[data-cmd]').forEach(addCopy);
+
+  /* ---------- Fremdrift ---------- */
+  const checks = $$('[data-check]');
+  const done = new Set(store.get('done', []));
+  function progress() {
+    checks.forEach((c) => { c.checked = done.has(c.dataset.check); c.closest('.step-card').classList.toggle('done', c.checked); });
+    const n = done.size, total = checks.length;
+    $('#bar').style.width = (n / total * 100) + '%';
+    $('#prog-text').textContent = n === total ? 'Færdig! 🍷' : `${n} af ${total} trin`;
+    $('#prog-tab').textContent = `${n}/${total}`;
+  }
+  checks.forEach((c) => c.addEventListener('change', () => { c.checked ? done.add(c.dataset.check) : done.delete(c.dataset.check); store.set('done', [...done]); progress(); }));
+
+  /* ---------- Stjerne-demo ---------- */
+  const sd = $('#starDemo'), st = $('#starText');
+  let rating = 7;
+  function drawStars() {
+    sd.innerHTML = '';
+    for (let s = 1; s <= 5; s++) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = '★'; b.setAttribute('aria-label', s + ' stjerner');
+      b.className = rating >= s * 2 ? 'full' : rating === s * 2 - 1 ? 'half' : '';
+      b.onclick = (e) => { const r = b.getBoundingClientRect(); const v = s * 2 - (e.clientX - r.left < r.width / 2 ? 1 : 0); rating = rating === v ? 0 : v; drawStars(); };
+      sd.appendChild(b);
+    }
+    st.textContent = rating ? `${(rating / 2).toLocaleString('da-DK')} stjerner (gemmes som ${rating})` : 'Ingen rating';
+  }
+  drawStars();
+
+  /* ---------- FIFO-demo ---------- */
+  const lots = [
+    { label: 'Køb 1 · jan 2024', price: 300, qty: 3 },
+    { label: 'Køb 2 · jun 2025', price: 350, qty: 4 },
+    { label: 'Køb 3 · nov 2026', price: 420, qty: 3 },
+  ];
+  const kr = (n) => n.toLocaleString('da-DK', { maximumFractionDigits: 0 }) + ' kr.';
+  const lotsEl = $('#lots'), range = $('#fifoRange');
+  function fifo() {
+    let left = +range.value, cost = 0;
+    lotsEl.innerHTML = lots.map((l) => {
+      const take = Math.min(left, l.qty); left -= take; cost += take * l.price;
+      const bottles = Array.from({ length: l.qty }, (_, i) => `<span class="bottle${i < take ? ' gone' : ''}"></span>`).join('');
+      return `<div class="lot"><b>${l.label}</b><br><small>${kr(l.price)} pr. flaske · rest ${l.qty - take}</small><div class="bottles">${bottles}</div></div>`;
+    }).join('');
+    const total = lots.reduce((s, l) => s + l.qty * l.price, 0);
+    $('#fifoN').textContent = range.value;
+    $('#fifoCost').textContent = kr(cost);
+    $('#fifoValue').textContent = kr(total - cost);
+    $('#fifoAvg').textContent = +range.value ? kr(cost / +range.value) : '–';
+  }
+  range.addEventListener('input', fifo); fifo();
+
+  /* ---------- Til toppen ---------- */
+  const toTop = $('#toTop');
+  addEventListener('scroll', () => toTop.classList.toggle('show', scrollY > 900), { passive: true });
+  toTop.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+
+  render(); progress(); route();
+})();
+</script>
+</body>
+</html>

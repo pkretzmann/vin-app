@@ -4,7 +4,7 @@
 // - GET /api/wines, /api/stats, /api/placements: network-first, fallback til cache (offline-visning)
 // - Alt andet (POST/PUT, /api/scan) går direkte til netværket
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `shell-${VERSION}`;
 const RUNTIME = `runtime-${VERSION}`;
 const SHELL_FILES = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-180.png', '/favicon.svg'];
@@ -54,7 +54,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== location.origin) return;
 
   if (req.mode === 'navigate') {
-    event.respondWith(networkFirst(req, SHELL, '/index.html'));
+    // Kun appens egen side gemmes som app-skal; andre sider (fx manual.html) caches under eget navn
+    const isApp = url.pathname === '/' || url.pathname === '/index.html';
+    event.respondWith(isApp ? networkFirst(req, SHELL, '/index.html') : networkFirst(req, RUNTIME));
   } else if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/api/photo/')) {
     event.respondWith(cacheFirst(req));
   } else if (/^\/api\/(wines|stats|placements|me)/.test(url.pathname)) {
