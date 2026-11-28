@@ -48,7 +48,7 @@ export type NewWine = WineFields & { photo_key?: string | null; market_price?: n
 
 export const api = {
   me: () => req<{ user: string }>('GET', '/me'),
-  wines: (params: { q?: string; type?: string; filter?: 'instock' | 'drinknow' | 'all' }) => {
+  wines: (params: { q?: string; type?: string; style?: string; filter?: 'instock' | 'drinknow' | 'all' }) => {
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]);
     return req<WineListItem[]>('GET', `/wines?${qs}`);
   },

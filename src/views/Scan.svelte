@@ -3,7 +3,7 @@
   import { resizeImage } from '../lib/image';
   import { go } from '../lib/router.svelte';
   import { scanState } from '../lib/scanStore.svelte';
-  import { vintage } from '../lib/format';
+  import { ageOrVintage, vintage } from '../lib/format';
 
   let input: HTMLInputElement;
   let busy = $state(false);
@@ -71,7 +71,7 @@
   <section class="result">
     <div class="muted small">{conf[r.fields.confidence]} · genkendt med {providerLabel[r.provider]}</div>
     <h2>{r.fields.producer || 'Ukendt producent'}</h2>
-    <p>{r.fields.name} · {vintage(r.fields.vintage)}</p>
+    <p>{r.fields.name} · {ageOrVintage(r.fields)}{r.fields.style ? ` · ${r.fields.style}` : ''}</p>
     {#if r.fields.notes}<p class="muted small">{r.fields.notes}</p>{/if}
   </section>
 

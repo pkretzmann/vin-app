@@ -13,6 +13,12 @@ const SCHEMA = {
     name: { type: 'string', description: 'Vinens navn eller cuvée. Brug appellationen hvis der ikke er et særskilt navn.' },
     vintage: { type: ['integer', 'null'], description: 'Årgang. null hvis NV eller ulæselig.' },
     type: { type: 'string', enum: TYPES },
+    style: {
+      type: ['string', 'null'],
+      description: 'Stil, fx Vintage Port, LBV, Tawny, Colheita, Ruby, White Port, Sherry, Madeira; for mousserende fx Brut, Extra Brut, Blanc de Blancs. null hvis ikke relevant.',
+    },
+    age_years: { type: ['integer', 'null'], description: 'Aldersangivelse i år, fx 20 for "20 Years Old Tawny". null hvis ingen.' },
+    bottled_year: { type: ['integer', 'null'], description: 'Aftapningsår ("Bottled in"), typisk på LBV og Colheita. null hvis ikke angivet.' },
     country: { type: ['string', 'null'], description: 'Land på dansk, fx Frankrig, Italien' },
     region: { type: ['string', 'null'], description: 'Region, fx Bourgogne, Piemonte' },
     appellation: { type: ['string', 'null'], description: 'Appellation/DOC/AVA, fx Barolo DOCG' },
@@ -30,6 +36,10 @@ Aflæs producent, navn, årgang, land, region, appellation, druer og vintype.
 Skel mellem hvad der står på etiketten og hvad du udleder – gæt ikke en årgang, der ikke kan læses (brug null).
 Druer må gerne udledes af appellationen, hvis de ikke står der.
 Giv et realistisk skøn over drikkevindue (drink_from/drink_to) ud fra type, appellation og årgang.
+Portvin, sherry, madeira o.l. er type "fortified". Angiv stil (fx Tawny, LBV, Vintage Port, Colheita).
+En Tawny med aldersangivelse (10/20/30/40 år) har normalt ingen årgang – sæt vintage = null og age_years.
+For Colheita er vintage høståret; aftapningsår sættes i bottled_year, hvis det står på etiketten.
+Vintage Port har lange drikkevinduer (ofte 20–50 år efter høst); tawny med alder er klar til at drikke ved køb.
 Landenavne skrives på dansk. Hvis billedet ikke viser en vin, sæt confidence = "low" og forklar i notes.`;
 
 export type Recognized = WineFields & { confidence: 'low' | 'medium' | 'high' };
@@ -43,6 +53,9 @@ export function normalize(raw: Record<string, unknown>): Recognized {
     name: str(raw.name) ?? '',
     vintage: int(raw.vintage),
     type: TYPES.includes(raw.type as WineType) ? (raw.type as WineType) : 'other',
+    style: str(raw.style),
+    age_years: int(raw.age_years),
+    bottled_year: int(raw.bottled_year),
     country: str(raw.country),
     region: str(raw.region),
     appellation: str(raw.appellation),

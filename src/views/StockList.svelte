@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { WineListItem } from '../../shared/types';
-  import { WINE_TYPES } from '../../shared/types';
+  import { STYLES, WINE_TYPES, type WineType } from '../../shared/types';
   import { api } from '../lib/api';
   import WineCard from '../components/WineCard.svelte';
 
@@ -8,6 +8,8 @@
 
   let q = $state('');
   let type = $state('');
+  let style = $state('');
+  const styleOptions = $derived(type ? (STYLES[type as WineType] ?? []) : []);
   let showAll = $state(false);
   let wines = $state<WineListItem[]>([]);
   let loading = $state(true);
@@ -15,7 +17,7 @@
 
   let timer: ReturnType<typeof setTimeout>;
   $effect(() => {
-    const params = { q, type, filter: mode === 'drinknow' ? 'drinknow' : showAll ? 'all' : 'instock' } as const;
+    const params = { q, type, style, filter: mode === 'drinknow' ? 'drinknow' : showAll ? 'all' : 'instock' } as const;
     clearTimeout(timer);
     timer = setTimeout(async () => {
       loading = true;
@@ -41,11 +43,18 @@
 {#if mode === 'instock'}
   <input class="search" type="search" placeholder="Søg producent, navn, region, drue, årgang…" bind:value={q} />
   <div class="chips">
-    <button class:active={type === ''} onclick={() => (type = '')}>Alle</button>
+    <button class:active={type === ''} onclick={() => { type = ''; style = ''; }}>Alle</button>
     {#each WINE_TYPES as t}
-      <button class:active={type === t.value} onclick={() => (type = type === t.value ? '' : t.value)}>{t.label}</button>
+      <button class:active={type === t.value} onclick={() => { type = type === t.value ? '' : t.value; style = ''; }}>{t.label}</button>
     {/each}
   </div>
+  {#if styleOptions.length}
+    <div class="chips sub">
+      {#each styleOptions as s}
+        <button class:active={style === s} onclick={() => (style = style === s ? '' : s)}>{s}</button>
+      {/each}
+    </div>
+  {/if}
   <label class="toggle"><input type="checkbox" bind:checked={showAll} /> Vis også vine uden beholdning</label>
 {:else}
   <p class="muted">Vine hvor "drik senest" er i år, næste år eller allerede passeret.</p>
@@ -73,6 +82,7 @@
   .search { width: 100%; margin-bottom: 10px; }
   .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
   .chips button { white-space: nowrap; }
+  .chips.sub button { font-size: 0.78rem; padding: 4px 10px; }
   .toggle { display: flex; gap: 8px; align-items: center; font-size: 0.85rem; color: var(--muted); margin: 6px 0 12px; }
   .list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
   .empty { color: var(--muted); text-align: center; padding: 40px 0; grid-column: 1 / -1; }

@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import type { PurchaseInput, WineDetail } from '../../shared/types';
   import { api } from '../lib/api';
-  import { date, drinkWindow, money, stars, today, typeLabel, userName, vintage } from '../lib/format';
+  import { ageOrVintage, date, drinkWindow, money, stars, today, typeLabel, userName } from '../lib/format';
   import { go } from '../lib/router.svelte';
   import Sheet from '../components/Sheet.svelte';
   import StarRating from '../components/StarRating.svelte';
@@ -121,9 +121,9 @@
         <div class="noimg type-{wine.type}"></div>
       {/if}
       <div>
-        <span class="pill type-{wine.type}">{typeLabel(wine.type)}</span>
+        <span class="pill type-{wine.type}">{typeLabel(wine.type)}{wine.style ? ` · ${wine.style}` : ''}</span>
         <h1>{wine.producer}</h1>
-        <p class="sub">{wine.name} · {vintage(wine.vintage)}</p>
+        <p class="sub">{wine.name} · {ageOrVintage(wine)}</p>
         {#if w}<p class="win {w.tone}">{w.label}</p>{/if}
         {#if wine.avg_rating}
           <StarRating value={Math.round(wine.avg_rating)} readonly size={20} />
@@ -157,6 +157,9 @@
     <section>
       <h3>Om vinen</h3>
       <dl>
+        {#if wine.style}<dt>Stil</dt><dd>{wine.style}</dd>{/if}
+        {#if wine.age_years}<dt>Alder</dt><dd>{wine.age_years} år</dd>{/if}
+        {#if wine.bottled_year}<dt>Aftappet</dt><dd>{wine.bottled_year}</dd>{/if}
         {#if wine.country}<dt>Land</dt><dd>{wine.country}</dd>{/if}
         {#if wine.region}<dt>Region</dt><dd>{wine.region}</dd>{/if}
         {#if wine.appellation}<dt>Appellation</dt><dd>{wine.appellation}</dd>{/if}

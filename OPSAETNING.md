@@ -78,12 +78,13 @@ Når Peter har forbedret appen:
 
 ```bash
 ./scripts/update.sh
+npm run db:migrate:remote
 npm run deploy
 ```
 
 Scriptet henter den nye version og sætter automatisk dit eget projektnavn og database-id tilbage i `wrangler.toml`.
 
-Kommer der en ny databaseændring, står det i commit-beskeden, hvilken SQL-fil der skal køres.
+`db:migrate:remote` kører kun de databaseændringer, der ikke allerede er kørt – den er sikker at køre hver gang.
 
 ## Lokal udvikling (valgfrit)
 
@@ -99,4 +100,4 @@ npm run pages:dev                  # http://localhost:8788
 - **Scan fejler med "Workers AI … neurons"** → dagens gratis kvote er brugt; den nulstilles kl. 01:00 dansk tid (00:00 UTC).
 - **Scan fejler med "Claude API 401"** → forkert eller manglende `ANTHROPIC_API_KEY`. Sæt den igen og kør `npm run deploy`.
 - **Scan fejler med "Claude API 400" om model** → modellen i `wrangler.toml` (`CLAUDE_MODEL`) findes ikke længere; skift til en aktuel model fra docs.claude.com.
-- **Database-fejl om manglende tabel** → `npm run db:init:remote` er ikke kørt.
+- **Database-fejl om manglende tabel eller kolonne** → kør `npm run db:migrate:remote`.

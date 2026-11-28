@@ -18,10 +18,10 @@ export const onRequestGet: Fn = async ({ params, env }) => {
 };
 
 const EDITABLE = [
-  'producer', 'name', 'vintage', 'type', 'country', 'region', 'appellation', 'grapes',
+  'producer', 'name', 'vintage', 'type', 'style', 'age_years', 'bottled_year', 'country', 'region', 'appellation', 'grapes',
   'drink_from', 'drink_to', 'market_price', 'notes', 'photo_key',
 ] as const;
-const INTS = new Set(['vintage', 'drink_from', 'drink_to']);
+const INTS = new Set(['vintage', 'drink_from', 'drink_to', 'age_years', 'bottled_year']);
 
 // PUT /api/wines/:id – delvis opdatering
 export const onRequestPut: Fn = async ({ params, env, request }) => {

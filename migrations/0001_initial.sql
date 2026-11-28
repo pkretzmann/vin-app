@@ -1,4 +1,4 @@
--- Vin-app D1 schema
+-- Vin-app D1 schema (migrering 0001 – idempotent, så den også kan køres mod en database oprettet med den gamle schema.sql)
 -- Beholdning = sum af lagerposter. Køb har restantal (remaining) til FIFO-udligning.
 
 CREATE TABLE IF NOT EXISTS wine (

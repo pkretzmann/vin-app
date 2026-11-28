@@ -17,7 +17,7 @@ functions/api/       Pages Functions (REST-API)
   wines/…            liste, opret, ret, slet, køb, udtag (FIFO)
   stats.ts, placements.ts, photo/[[key]].ts, me.ts
 shared/              typer, serverhjælpere, FIFO-logik (stock.ts), genkendelse (recognize.ts)
-schema.sql           D1-skema
+migrations/          D1-migreringer (0001 = grundskema, 0002 = stil/alder/aftappet …)
 ```
 
 ## Lokal udvikling
@@ -25,7 +25,7 @@ schema.sql           D1-skema
 ```bash
 npm install
 cp .dev.vars.example .dev.vars        # sæt din ANTHROPIC_API_KEY
-npm run db:init:local                 # opretter tabeller i lokal D1
+npm run db:init:local                 # kører migreringer mod lokal D1
 npm run pages:dev                     # bygger og starter på http://localhost:8788
 ```
 
@@ -74,7 +74,8 @@ Bemærk: AI-bindingen kalder altid Cloudflare – også under `wrangler pages de
 
 ## Hent opdateringer
 ```bash
-./scripts/update.sh      # henter seneste version og bevarer dit projektnavn + database-id
+./scripts/update.sh        # henter seneste version og bevarer dit projektnavn + database-id
+npm run db:migrate:remote  # kører evt. nye databaseændringer (sikkert at køre hver gang)
 npm run deploy
 ```
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { WineListItem } from '../../shared/types';
   import { api } from '../lib/api';
-  import { drinkWindow, money, stars, typeLabel, vintage } from '../lib/format';
+  import { ageOrVintage, drinkWindow, money, stars, typeLabel } from '../lib/format';
   let { wine }: { wine: WineListItem } = $props();
   const w = $derived(drinkWindow(wine.drink_from, wine.drink_to));
 </script>
@@ -14,9 +14,9 @@
   </div>
   <div class="body">
     <div class="title">{wine.producer}</div>
-    <div class="sub">{wine.name} · {vintage(wine.vintage)}</div>
+    <div class="sub">{wine.name} · {ageOrVintage(wine)}</div>
     <div class="meta">
-      <span class="pill type-{wine.type}">{typeLabel(wine.type)}</span>
+      <span class="pill type-{wine.type}">{wine.style ?? typeLabel(wine.type)}</span>
       {#if wine.region || wine.country}<span>{wine.region ?? wine.country}</span>{/if}
       {#if wine.avg_rating}<span>★ {stars(Math.round(wine.avg_rating))}</span>{/if}
     </div>

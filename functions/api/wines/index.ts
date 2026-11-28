@@ -14,12 +14,17 @@ export const onRequestGet: Fn = async ({ request, env }) => {
   const args: unknown[] = [];
   if (q) {
     where.push(`(w.producer LIKE ?1 OR w.name LIKE ?1 OR w.region LIKE ?1 OR w.appellation LIKE ?1
-                 OR w.country LIKE ?1 OR w.grapes LIKE ?1 OR CAST(w.vintage AS TEXT) = ?2)`);
+                 OR w.country LIKE ?1 OR w.grapes LIKE ?1 OR w.style LIKE ?1 OR CAST(w.vintage AS TEXT) = ?2)`);
     args.push(`%${q}%`, q);
   }
   if (type) {
     where.push(`w.type = ?${args.length + 1}`);
     args.push(type);
+  }
+  const style = str(url.searchParams.get('style'));
+  if (style) {
+    where.push(`w.style = ?${args.length + 1} COLLATE NOCASE`);
+    args.push(style);
   }
 
   let sql = `SELECT * FROM (${WINE_LIST_SQL}${where.length ? ' WHERE ' + where.join(' AND ') : ''}) x`;
@@ -46,15 +51,18 @@ export const onRequestPost: Fn = async ({ request, env, data }) => {
   const marketPrice = num(w.market_price);
   const stmts = [
     env.DB.prepare(
-      `INSERT INTO wine (id, producer, name, vintage, type, country, region, appellation, grapes,
-         drink_from, drink_to, market_price, market_price_date, photo_key, notes, created_by)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      `INSERT INTO wine (id, producer, name, vintage, type, style, age_years, bottled_year, country, region,
+         appellation, grapes, drink_from, drink_to, market_price, market_price_date, photo_key, notes, created_by)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     ).bind(
       id,
       producer,
       name,
       int(w.vintage),
       type,
+      str(w.style),
+      int(w.age_years),
+      int(w.bottled_year),
       str(w.country),
       str(w.region),
       str(w.appellation),

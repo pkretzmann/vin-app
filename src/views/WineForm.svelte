@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { WINE_TYPES, type PurchaseInput, type WineFields } from '../../shared/types';
+  import { STYLES, WINE_TYPES, type PurchaseInput, type WineFields } from '../../shared/types';
   import { api, type NewWine } from '../lib/api';
   import { today } from '../lib/format';
   import { go } from '../lib/router.svelte';
@@ -13,7 +13,8 @@
   const wineId = untrack(() => id);
 
   const empty: WineFields = {
-    producer: '', name: '', vintage: null, type: 'red', country: null, region: null,
+    producer: '', name: '', vintage: null, type: 'red', style: null, age_years: null, bottled_year: null,
+    country: null, region: null,
     appellation: null, grapes: null, drink_from: null, drink_to: null, notes: null,
   };
 
@@ -32,13 +33,17 @@
   if (wineId) {
     api.wine(wineId).then(({ wine: w }) => {
       wine = {
-        producer: w.producer, name: w.name, vintage: w.vintage, type: w.type, country: w.country,
+        producer: w.producer, name: w.name, vintage: w.vintage, type: w.type, style: w.style,
+        age_years: w.age_years, bottled_year: w.bottled_year, country: w.country,
         region: w.region, appellation: w.appellation, grapes: w.grapes, drink_from: w.drink_from,
         drink_to: w.drink_to, notes: w.notes, market_price: w.market_price, photo_key: w.photo_key,
       };
       loaded = true;
     });
   }
+
+  const styleOptions = $derived(STYLES[wine.type] ?? []);
+  const showAge = $derived(wine.type === 'fortified' || !!wine.age_years || !!wine.bottled_year);
 
   async function save(e: SubmitEvent) {
     e.preventDefault();
@@ -86,6 +91,18 @@
             {#each WINE_TYPES as t}<option value={t.value}>{t.label}</option>{/each}
           </select>
         </label>
+        <label class="wide">Stil
+          <input list="styles" bind:value={wine.style}
+            placeholder={styleOptions.length ? `Fx ${styleOptions.slice(0, 3).join(', ')}` : 'Valgfri'} />
+        </label>
+        {#if showAge}
+          <label>Alder (år)
+            <input type="number" inputmode="numeric" min="1" max="200" bind:value={wine.age_years} placeholder="Fx 20" />
+          </label>
+          <label>Aftappet (år)
+            <input type="number" inputmode="numeric" min="1800" max="2100" bind:value={wine.bottled_year} />
+          </label>
+        {/if}
         <label>Land <input bind:value={wine.country} /></label>
         <label>Region <input bind:value={wine.region} /></label>
       </div>
@@ -100,6 +117,7 @@
       </label>
       <label>Noter <textarea rows="3" bind:value={wine.notes}></textarea></label>
     </fieldset>
+    <datalist id="styles">{#each styleOptions as s}<option value={s}></option>{/each}</datalist>
 
     {#if !id}
       <fieldset>
@@ -121,8 +139,12 @@
   form { display: grid; gap: 14px; }
   fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .wide { grid-column: 1 / -1; }
   .preview { width: 100%; max-height: 30dvh; object-fit: contain; border-radius: 12px; background: var(--tint); }
   .toggle { flex-direction: row; display: flex; gap: 8px; align-items: center; }
-  .actions { display: flex; gap: 10px; position: sticky; bottom: calc(70px + env(safe-area-inset-bottom)); }
+  .actions {
+    display: flex; gap: 10px; position: sticky; bottom: calc(64px + env(safe-area-inset-bottom));
+    background: var(--bg); padding: 10px 0; margin: 0 -2px; box-shadow: 0 -8px 12px -8px rgb(0 0 0 / 0.12);
+  }
   .actions button { flex: 1; }
 </style>

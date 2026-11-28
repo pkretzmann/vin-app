@@ -13,4 +13,4 @@ git checkout -- wrangler.toml
 git pull "$REMOTE" main
 ./scripts/setup-local.sh "$NAME" "$DBID"
 npm install --silent
-echo "Opdateret fra $REMOTE. Kør 'npm run deploy' for at lægge den nye version ud."
+echo "Opdateret fra $REMOTE. Kør nu: npm run db:migrate:remote && npm run deploy"

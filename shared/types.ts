@@ -12,11 +12,22 @@ export const WINE_TYPES: { value: WineType; label: string }[] = [
   { value: 'other', label: 'Andet' },
 ];
 
+/** Forslag til stil pr. type (fritekst er også tilladt) */
+export const STYLES: Partial<Record<WineType, string[]>> = {
+  fortified: ['Vintage Port', 'LBV', 'Tawny', 'Colheita', 'Ruby', 'Reserve Ruby', 'White Port', 'Crusted',
+    'Sherry', 'Madeira', 'Marsala', 'Vin Doux Naturel'],
+  sparkling: ['Brut Nature', 'Extra Brut', 'Brut', 'Extra Dry', 'Demi-Sec', 'Blanc de Blancs', 'Blanc de Noirs', 'Prestige Cuvée'],
+  dessert: ['Sauternes', 'Tokaji', 'Auslese', 'Beerenauslese', 'Trockenbeerenauslese', 'Eiswein', 'Passito', 'Vendange Tardive'],
+};
+
 export interface WineFields {
   producer: string;
   name: string;
   vintage: number | null;
   type: WineType;
+  style: string | null;
+  age_years: number | null; // aldersangivelse, fx 20 for "20 Year Old Tawny"
+  bottled_year: number | null;
   country: string | null;
   region: string | null;
   appellation: string | null;

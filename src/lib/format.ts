@@ -7,6 +7,10 @@ export const typeLabel = (t: WineType) => WINE_TYPES.find((x) => x.value === t)?
 
 export const vintage = (v: number | null) => (v ? String(v) : 'NV');
 
+/** Årgang, ellers aldersangivelse (fx "20 år"), ellers NV */
+export const ageOrVintage = (w: { vintage: number | null; age_years?: number | null }) =>
+  w.vintage ? String(w.vintage) : w.age_years ? `${w.age_years} år` : 'NV';
+
 export const date = (iso: string) =>
   new Date(iso + (iso.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('da-DK', {
     day: 'numeric',
