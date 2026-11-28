@@ -79,6 +79,8 @@ export const api = {
   rescan: (photo_key: string, provider: 'claude' | 'workers-ai') =>
     req<ScanResult>('POST', '/scan', { photo_key, provider }),
   stats: () => req<Stats>('GET', '/stats'),
+  users: () => req<{ me: string; users: { email: string; name: string | null }[] }>('GET', '/users'),
+  setUserName: (email: string, name: string) => req<{ ok: true }>('PUT', '/users', { email, name }),
   lookups: () => req<{ placements: string[]; stores: string[] }>('GET', '/placements'),
   photoUrl: (key: string | null) => (key ? `/api/photo/${key}` : null),
 };

@@ -5,11 +5,15 @@
   import WineForm from './views/WineForm.svelte';
   import WineDetail from './views/WineDetail.svelte';
   import Stats from './views/Stats.svelte';
+  import Settings from './views/Settings.svelte';
+  import { loadUsers } from './lib/users.svelte';
+
+  loadUsers();
   import { conn } from './lib/online.svelte';
 
   const r = $derived(router.route);
   const tab = $derived(
-    r.name === 'drinknow' ? 'drik' : r.name === 'scan' || r.name === 'new' ? 'scan' : r.name === 'stats' ? 'stats' : 'lager',
+    r.name === 'drinknow' ? 'drik' : r.name === 'scan' || r.name === 'new' ? 'scan' : r.name === 'stats' || r.name === 'settings' ? 'stats' : 'lager',
   );
 </script>
 
@@ -26,6 +30,7 @@
     {:else if r.name === 'edit'}<WineForm id={r.id} />
     {:else if r.name === 'wine'}<WineDetail id={r.id} action={r.action} />
     {:else if r.name === 'stats'}<Stats />
+    {:else if r.name === 'settings'}<Settings />
     {/if}
   {/key}
 </main>

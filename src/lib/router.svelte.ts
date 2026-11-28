@@ -6,6 +6,7 @@ export type Route =
   | { name: 'scan' }
   | { name: 'new' }
   | { name: 'stats' }
+  | { name: 'settings' }
   | { name: 'wine'; id: string; action?: string }
   | { name: 'edit'; id: string };
 
@@ -22,6 +23,8 @@ function parse(hash: string): Route {
       return { name: 'new' };
     case 'statistik':
       return { name: 'stats' };
+    case 'indstillinger':
+      return { name: 'settings' };
     case 'vin':
       if (parts[1] && parts[2] === 'rediger') return { name: 'edit', id: parts[1] };
       if (parts[1]) return { name: 'wine', id: parts[1], action: qs.get('handling') ?? undefined };

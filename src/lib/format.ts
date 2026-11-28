@@ -20,10 +20,6 @@ export const date = (iso: string) =>
 
 export const today = () => new Date().toISOString().slice(0, 10);
 
-export const userName = (email: string) => {
-  const n = email.split('@')[0];
-  return n.charAt(0).toUpperCase() + n.slice(1);
-};
 
 /** Status for drikkevindue */
 export function drinkWindow(from: number | null, to: number | null): { label: string; tone: 'early' | 'ready' | 'now' | 'late' | 'none' } {

@@ -2,7 +2,8 @@
   import { untrack } from 'svelte';
   import type { PurchaseInput, WineDetail } from '../../shared/types';
   import { api } from '../lib/api';
-  import { ageOrVintage, date, drinkWindow, money, stars, today, typeLabel, userName } from '../lib/format';
+  import { ageOrVintage, date, drinkWindow, money, stars, today, typeLabel } from '../lib/format';
+  import { userName } from '../lib/users.svelte';
   import { go } from '../lib/router.svelte';
   import Sheet from '../components/Sheet.svelte';
   import StarRating from '../components/StarRating.svelte';

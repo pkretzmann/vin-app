@@ -12,7 +12,7 @@
     new Date(m + '-01T12:00:00').toLocaleDateString('da-DK', { month: 'short' });
 </script>
 
-<header class="page"><h1>Statistik</h1></header>
+<header class="page"><h1>Statistik</h1><a class="gear" href="#/indstillinger">⚙︎ Indstillinger</a></header>
 {#if error}<p class="error">{error}</p>{/if}
 
 {#if s}
@@ -81,6 +81,7 @@
 {/if}
 
 <style>
+  .gear { font-size: 0.9rem; text-decoration: none; }
   .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .kpis div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; }
   .kpis strong { font-size: 1.25rem; }
