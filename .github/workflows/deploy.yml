@@ -1,0 +1,80 @@
+# Bygger og deployer til Cloudflare Pages ved hver push til main.
+#
+# Kræver disse repository secrets (Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN   API-token med "Account · Cloudflare Pages · Edit" og "Account · D1 · Read"
+#   CLOUDFLARE_ACCOUNT_ID  dit Cloudflare account-id
+#   D1_DATABASE_ID         id på din D1-database (det samme som i din lokale wrangler.toml)
+# Valgfri repository variable:
+#   PAGES_PROJECT_NAME     Pages-projektets navn (standard: vin-app)
+#
+# Mangler secrets (fx i en fork), springes deploy over i stedet for at fejle.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
+      PAGES_PROJECT_NAME: ${{ vars.PAGES_PROJECT_NAME || 'vin-app' }}
+    steps:
+      - name: Tjek secrets
+        id: secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$D1_DATABASE_ID" ]; then
+            echo "::warning::Cloudflare-secrets mangler – deploy springes over."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v5
+        if: steps.secrets.outputs.ok == 'true'
+
+      - uses: actions/setup-node@v5
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Installér
+        if: steps.secrets.outputs.ok == 'true'
+        run: npm ci
+
+      - name: Typekontrol
+        if: steps.secrets.outputs.ok == 'true'
+        run: npm run check
+
+      - name: Indsæt projektnavn og database-id i wrangler.toml
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          sed -i -E \
+            -e "s/^name = \".*\"/name = \"${PAGES_PROJECT_NAME}\"/" \
+            -e "s/^database_id = \"[^\"]*\"/database_id = \"${D1_DATABASE_ID}\"/" \
+            wrangler.toml
+          grep -q "database_id = \"${D1_DATABASE_ID}\"" wrangler.toml
+
+      - name: Byg
+        if: steps.secrets.outputs.ok == 'true'
+        run: npm run build
+
+      - name: Deploy til Cloudflare Pages
+        if: steps.secrets.outputs.ok == 'true'
+        run: >
+          npx wrangler pages deploy
+          --branch main
+          --commit-hash "${GITHUB_SHA}"
+          --commit-message "$(git log -1 --pretty=%s)"
