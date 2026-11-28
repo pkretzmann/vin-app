@@ -74,10 +74,14 @@ export interface WineDetail {
   tastings: Tasting[];
 }
 
+export type ScanProvider = 'auto' | 'workers-ai' | 'claude';
+
 export interface ScanResult {
   fields: WineFields & { confidence: 'low' | 'medium' | 'high' };
   photo_key: string | null;
   matches: { id: string; producer: string; name: string; vintage: number | null; on_hand: number; score: number }[];
+  provider: 'workers-ai' | 'claude';
+  available: { 'workers-ai': boolean; claude: boolean };
 }
 
 export interface PurchaseInput {

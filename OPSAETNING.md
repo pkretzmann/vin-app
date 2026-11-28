@@ -11,7 +11,9 @@ Regn med ca. 30–45 minutter første gang.
 | En computer med **Node.js 20+** og **Git** | Til at bygge og uploade appen | Gratis |
 | En **GitHub-konto** | Til at hente koden og opdateringer | Gratis |
 | En **Cloudflare-konto** (dash.cloudflare.com) | Hosting, database, fotos, login | Gratis plan rækker |
-| En **Anthropic API-nøgle** (console.anthropic.com) | Genkendelse af etiketter | Betaling pr. scanning – sæt et lavt forbrugsloft |
+| *Valgfrit:* en **Anthropic API-nøgle** (console.anthropic.com) | Bedre genkendelse af svære etiketter | Betaling pr. scanning – sæt et lavt forbrugsloft |
+
+Genkendelsen kører som standard **gratis** på Cloudflare Workers AI (inden for en daglig gratis kvote, der rækker til langt flere scanninger end du får brug for). Claude-nøglen er kun et tilvalg.
 
 Priser kan ændre sig – tjek selv de aktuelle vilkår hos Cloudflare og Anthropic.
 
@@ -47,7 +49,7 @@ Scriptet skriver navn og database-id ind i `wrangler.toml` og sørger for, at gi
 ```bash
 npm run db:init:remote
 npx wrangler pages project create vin-app-jonas --production-branch main
-npx wrangler pages secret put ANTHROPIC_API_KEY --project-name vin-app-jonas   # indsæt din nøgle
+npx wrangler pages secret put ANTHROPIC_API_KEY --project-name vin-app-jonas   # VALGFRIT – spring over for gratis drift
 npm run deploy
 ```
 
@@ -75,17 +77,18 @@ Appen virker først, når den er beskyttet af Cloudflare Access – ellers afvis
 Når Peter har forbedret appen:
 
 ```bash
-git pull upstream main
-npm install
+./scripts/update.sh
 npm run deploy
 ```
+
+Scriptet henter den nye version og sætter automatisk dit eget projektnavn og database-id tilbage i `wrangler.toml`.
 
 Kommer der en ny databaseændring, står det i commit-beskeden, hvilken SQL-fil der skal køres.
 
 ## Lokal udvikling (valgfrit)
 
 ```bash
-cp .dev.vars.example .dev.vars     # sæt ANTHROPIC_API_KEY
+cp .dev.vars.example .dev.vars     # ANTHROPIC_API_KEY er valgfri
 npm run db:init:local
 npm run pages:dev                  # http://localhost:8788
 ```
@@ -93,6 +96,7 @@ npm run pages:dev                  # http://localhost:8788
 ## Hvis noget driller
 
 - **"Ikke logget ind" / 401** → Access-applikationen mangler eller dækker ikke domænet (husk `*.`-domænet til preview-adresser).
+- **Scan fejler med "Workers AI … neurons"** → dagens gratis kvote er brugt; den nulstilles kl. 01:00 dansk tid (00:00 UTC).
 - **Scan fejler med "Claude API 401"** → forkert eller manglende `ANTHROPIC_API_KEY`. Sæt den igen og kør `npm run deploy`.
 - **Scan fejler med "Claude API 400" om model** → modellen i `wrangler.toml` (`CLAUDE_MODEL`) findes ikke længere; skift til en aktuel model fra docs.claude.com.
 - **Database-fejl om manglende tabel** → `npm run db:init:remote` er ikke kørt.

@@ -60,6 +60,8 @@ export const api = {
   consume: (id: string, c: ConsumeInput & { placement?: string | null }) =>
     req<{ ok: true; cost: number }>('POST', `/wines/${id}/consume`, c),
   scan: (image: string) => req<ScanResult>('POST', '/scan', { image }),
+  rescan: (photo_key: string, provider: 'claude' | 'workers-ai') =>
+    req<ScanResult>('POST', '/scan', { photo_key, provider }),
   stats: () => req<Stats>('GET', '/stats'),
   lookups: () => req<{ placements: string[]; stores: string[] }>('GET', '/placements'),
   photoUrl: (key: string | null) => (key ? `/api/photo/${key}` : null),

@@ -1,2 +1,3 @@
 DEV_USER=peter@dev.local
-ANTHROPIC_API_KEY=sk-ant-...
+# Valgfri – uden nøgle bruges kun Workers AI (gratis)
+ANTHROPIC_API_KEY=

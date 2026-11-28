@@ -2,7 +2,7 @@
 
 Privat vinlager-app (PWA) til iPhone og iPad. Scan en etiket → Claude genkender vinen → læg flasker på lager med placering og kostpris. Udtag udlignes FIFO. Smagsnoter med halve stjerner, statistik over forbrug og værdi.
 
-**Stack:** Vite + Svelte 5 + TypeScript · Cloudflare Pages + Pages Functions · D1 · R2 · Cloudflare Access · Claude API.
+**Stack:** Vite + Svelte 5 + TypeScript · Cloudflare Pages + Pages Functions · D1 · R2 · Cloudflare Access · Workers AI (gratis) / Claude API (valgfri).
 
 ## Struktur
 
@@ -13,10 +13,10 @@ src/                 Svelte-frontend (dansk UI)
   lib/               api-klient, hash-router, billedskalering, formatering
 functions/api/       Pages Functions (REST-API)
   _middleware.ts     bruger fra Cloudflare Access-header
-  scan.ts            foto → R2 + Claude vision → felter + match mod lager
+  scan.ts            foto → R2 + genkendelse → felter + match mod lager
   wines/…            liste, opret, ret, slet, køb, udtag (FIFO)
   stats.ts, placements.ts, photo/[[key]].ts, me.ts
-shared/              typer + serverhjælpere + FIFO-logik (stock.ts)
+shared/              typer, serverhjælpere, FIFO-logik (stock.ts), genkendelse (recognize.ts)
 schema.sql           D1-skema
 ```
 
@@ -45,7 +45,7 @@ npx wrangler d1 create vin-app
 npx wrangler r2 bucket create vin-app-photos
 npm run db:init:remote
 npx wrangler pages project create vin-app --production-branch main
-npx wrangler pages secret put ANTHROPIC_API_KEY --project-name vin-app
+npx wrangler pages secret put ANTHROPIC_API_KEY --project-name vin-app   # valgfri – se "Genkendelse"
 npm run deploy
 ```
 
@@ -61,8 +61,22 @@ Uden Access afviser API'et alle kald (401), fordi brugeren læses fra `Cf-Access
 ## Installér på iPhone/iPad
 Åbn `https://vin-app.pages.dev` i Safari → log ind → Del → **Føj til hjemmeskærm**.
 
-## Model og pris
-Modellen sættes i `wrangler.toml` (`CLAUDE_MODEL`, standard `claude-sonnet-5-5`). Billeder skaleres til maks. 1568 px før upload. Tjek aktuelle priser på docs.claude.com.
+## Genkendelse (gratis eller Claude)
+Styres af `SCAN_PROVIDER` i `wrangler.toml`:
+- `auto` (standard): **Workers AI** (`WORKERS_AI_MODEL`, standard Gemma 4 26B) inden for Cloudflares gratis dagskvote. Fejler den (fx brugt kvote) og der er en `ANTHROPIC_API_KEY`, bruges Claude automatisk.
+- `workers-ai`: kun gratis.
+- `claude`: altid Claude (`CLAUDE_MODEL`).
+
+Uden `ANTHROPIC_API_KEY` kører appen helt gratis. Med nøglen vises knappen "Genkend igen med Claude" ved svære etiketter (fotoet hentes fra R2, så der uploades ikke igen).
+Billeder skaleres til maks. 1568 px før upload. Tjek aktuelle priser og kvoter hos Cloudflare og Anthropic.
+
+Bemærk: AI-bindingen kalder altid Cloudflare – også under `wrangler pages dev` – så lokal udvikling kræver `npx wrangler login`.
+
+## Hent opdateringer
+```bash
+./scripts/update.sh      # henter seneste version og bevarer dit projektnavn + database-id
+npm run deploy
+```
 
 ## Offline og splash
 - `public/sw.js` cacher app-skallen, hashede assets, etiketfotos og senest hentede lister/statistik. Offline vises et banner, og ændringer/scan er blokeret.

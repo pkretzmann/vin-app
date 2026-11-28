@@ -3,8 +3,11 @@
 export interface Env {
   DB: D1Database;
   PHOTOS: R2Bucket;
-  ANTHROPIC_API_KEY: string;
-  CLAUDE_MODEL: string;
+  AI?: Ai; // Workers AI-binding (gratis dagskvote)
+  ANTHROPIC_API_KEY?: string; // valgfri – Claude som alternativ/reserve
+  CLAUDE_MODEL?: string;
+  WORKERS_AI_MODEL?: string;
+  SCAN_PROVIDER?: 'auto' | 'workers-ai' | 'claude';
   DEV_USER?: string; // kun lokalt (.dev.vars) – må ikke sættes i produktion
 }
 

@@ -3,7 +3,13 @@ pages_build_output_dir = "dist"
 compatibility_date = "2025-10-01"
 
 [vars]
+# auto = Workers AI (gratis), Claude som reserve hvis der er en ANTHROPIC_API_KEY
+SCAN_PROVIDER = "auto"
+WORKERS_AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 CLAUDE_MODEL = "claude-sonnet-5-5"
+
+[ai]
+binding = "AI"
 
 [[d1_databases]]
 binding = "DB"

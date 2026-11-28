@@ -1,74 +1,17 @@
-import { bad, json, uuid, int, str, type Fn, type Env } from '../../shared/server';
-import type { ScanResult, WineType } from '../../shared/types';
-
-const TYPES: WineType[] = ['red', 'white', 'rose', 'sparkling', 'dessert', 'fortified', 'other'];
-
-const TOOL = {
-  name: 'registrer_vin',
-  description: 'Registrér de oplysninger der kan læses eller udledes af vinetiketten.',
-  input_schema: {
-    type: 'object',
-    properties: {
-      producer: { type: 'string', description: 'Producent / domaine / château / weingut' },
-      name: { type: 'string', description: 'Vinens navn eller cuvée. Brug appellationen hvis der ikke er et særskilt navn.' },
-      vintage: { type: ['integer', 'null'], description: 'Årgang. null hvis NV eller ulæselig.' },
-      type: { type: 'string', enum: TYPES },
-      country: { type: ['string', 'null'], description: 'Land på dansk, fx Frankrig, Italien' },
-      region: { type: ['string', 'null'], description: 'Region, fx Bourgogne, Piemonte' },
-      appellation: { type: ['string', 'null'], description: 'Appellation/DOC/AVA, fx Barolo DOCG' },
-      grapes: { type: 'array', items: { type: 'string' }, description: 'Druesorter (læst eller typisk for appellationen)' },
-      drink_from: { type: ['integer', 'null'], description: 'Skønnet første år vinen er klar' },
-      drink_to: { type: ['integer', 'null'], description: 'Skønnet sidste år vinen bør drikkes' },
-      confidence: { type: 'string', enum: ['low', 'medium', 'high'], description: 'Hvor sikker genkendelsen er samlet set' },
-      notes: { type: ['string', 'null'], description: 'Kort dansk bemærkning, fx hvad der var ulæseligt eller usikkert' },
-    },
-    required: ['producer', 'name', 'type', 'confidence'],
-  },
-};
-
-const PROMPT = `Du ser et foto af en vinflaske eller vinetiket.
-Aflæs producent, navn, årgang, land, region, appellation, druer og vintype.
-Skel mellem hvad der står på etiketten og hvad du udleder – gæt ikke en årgang, der ikke kan læses (brug null).
-Druer må gerne udledes af appellationen, hvis de ikke står der.
-Giv et realistisk skøn over drikkevindue (drink_from/drink_to) ud fra type, appellation og årgang.
-Hvis billedet ikke viser en vin, sæt confidence = "low" og forklar i notes.
-Kald værktøjet registrer_vin med resultatet.`;
+import { bad, json, uuid, type Fn } from '../../shared/server';
+import { availableProviders, recognize } from '../../shared/recognize';
+import type { ScanProvider, ScanResult } from '../../shared/types';
 
 interface ScanBody {
-  image: string; // data-URL eller ren base64 (JPEG)
+  image?: string; // data-URL eller ren base64 (JPEG) – nyt foto
+  photo_key?: string; // genkend et allerede gemt foto igen (fx med Claude)
+  provider?: ScanProvider;
 }
 
-async function callClaude(env: Env, base64: string, mediaType: string) {
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      'x-api-key': env.ANTHROPIC_API_KEY,
-      'anthropic-version': '2023-06-01',
-    },
-    body: JSON.stringify({
-      model: env.CLAUDE_MODEL || 'claude-sonnet-5-5',
-      max_tokens: 1024,
-      tools: [TOOL],
-      tool_choice: { type: 'tool', name: TOOL.name },
-      messages: [
-        {
-          role: 'user',
-          content: [
-            { type: 'image', source: { type: 'base64', media_type: mediaType, data: base64 } },
-            { type: 'text', text: PROMPT },
-          ],
-        },
-      ],
-    }),
-  });
-  if (!res.ok) {
-    throw new Error(`Claude API ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  }
-  const body = (await res.json()) as { content: { type: string; input?: Record<string, unknown> }[] };
-  const tool = body.content.find((c) => c.type === 'tool_use');
-  if (!tool?.input) throw new Error('Claude returnerede ikke et resultat');
-  return tool.input;
+function toBase64(bytes: Uint8Array) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
 }
 
 const norm = (s: string | null | undefined) =>
@@ -88,43 +31,39 @@ function similarity(a: string[], b: string[]) {
   return hits / Math.max(a.length, b.length);
 }
 
-export const onRequestPost: Fn = async ({ request, env }) => {
-  if (!env.ANTHROPIC_API_KEY) return bad('ANTHROPIC_API_KEY mangler', 500);
-  const { image } = (await request.json()) as ScanBody;
-  if (!image) return bad('Billede mangler');
+// GET /api/scan – hvilke udbydere er sat op
+export const onRequestGet: Fn = async ({ env }) => json(availableProviders(env));
 
-  const m = /^data:(image\/[a-z+]+);base64,(.*)$/s.exec(image);
-  const mediaType = m?.[1] ?? 'image/jpeg';
-  const base64 = m?.[2] ?? image;
-  if (base64.length > 7_000_000) return bad('Billedet er for stort');
+export const onRequestPost: Fn = async ({ request, env }) => {
+  const body = (await request.json()) as ScanBody;
+  const requested: ScanProvider = body.provider ?? env.SCAN_PROVIDER ?? 'auto';
+
+  let mediaType = 'image/jpeg';
+  let base64: string;
+  let photoKey: string;
+  let store: Promise<unknown> = Promise.resolve();
+
+  if (body.photo_key) {
+    if (!/^labels\/[0-9a-f-]+\.jpg$/.test(body.photo_key)) return bad('Ugyldig foto-nøgle');
+    const obj = await env.PHOTOS.get(body.photo_key);
+    if (!obj) return bad('Foto ikke fundet', 404);
+    mediaType = obj.httpMetadata?.contentType ?? mediaType;
+    base64 = toBase64(new Uint8Array(await obj.arrayBuffer()));
+    photoKey = body.photo_key;
+  } else if (body.image) {
+    const m = /^data:(image\/[a-z+]+);base64,(.*)$/s.exec(body.image);
+    mediaType = m?.[1] ?? mediaType;
+    base64 = m?.[2] ?? body.image;
+    if (base64.length > 7_000_000) return bad('Billedet er for stort');
+    photoKey = `labels/${uuid()}.jpg`;
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    store = env.PHOTOS.put(photoKey, bytes, { httpMetadata: { contentType: mediaType } });
+  } else {
+    return bad('Billede mangler');
+  }
 
   // Gem foto i R2 parallelt med genkendelsen
-  const photoKey = `labels/${uuid()}.jpg`;
-  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-  const [raw] = await Promise.all([
-    callClaude(env, base64, mediaType),
-    env.PHOTOS.put(photoKey, bytes, { httpMetadata: { contentType: mediaType } }),
-  ]);
-
-  const grapes = Array.isArray(raw.grapes) ? (raw.grapes as unknown[]).map(String).join(', ') : str(raw.grapes);
-  const type = TYPES.includes(raw.type as WineType) ? (raw.type as WineType) : 'other';
-  const fields: ScanResult['fields'] = {
-    producer: str(raw.producer) ?? '',
-    name: str(raw.name) ?? '',
-    vintage: int(raw.vintage),
-    type,
-    country: str(raw.country),
-    region: str(raw.region),
-    appellation: str(raw.appellation),
-    grapes: grapes || null,
-    drink_from: int(raw.drink_from),
-    drink_to: int(raw.drink_to),
-    notes: str(raw.notes),
-    confidence: (['low', 'medium', 'high'].includes(String(raw.confidence)) ? raw.confidence : 'low') as
-      | 'low'
-      | 'medium'
-      | 'high',
-  };
+  const [{ fields, provider }] = await Promise.all([recognize(env, requested, mediaType, base64), store]);
 
   // Match mod eget lager (~300 vine – fint at gøre i hukommelsen)
   const { results } = await env.DB.prepare(
@@ -145,6 +84,6 @@ export const onRequestPost: Fn = async ({ request, env }) => {
     .sort((a, b) => b.score - a.score)
     .slice(0, 5);
 
-  const result: ScanResult = { fields, photo_key: photoKey, matches };
+  const result: ScanResult = { fields, photo_key: photoKey, matches, provider, available: availableProviders(env) };
   return json(result);
 };

@@ -27,7 +27,22 @@
     }
   }
 
+  async function rescan(provider: 'claude' | 'workers-ai') {
+    const key = scanState.result?.photo_key;
+    if (!key) return;
+    error = '';
+    busy = true;
+    try {
+      scanState.result = await api.rescan(key, provider);
+    } catch (err) {
+      error = (err as Error).message;
+    } finally {
+      busy = false;
+    }
+  }
+
   const r = $derived(scanState.result);
+  const providerLabel = { 'workers-ai': 'Gemma (gratis)', claude: 'Claude' };
   const conf = { low: 'Usikker', medium: 'Nogenlunde sikker', high: 'Sikker' };
 </script>
 
@@ -54,7 +69,7 @@
 
 {#if r && !busy}
   <section class="result">
-    <div class="muted small">{conf[r.fields.confidence]}</div>
+    <div class="muted small">{conf[r.fields.confidence]} · genkendt med {providerLabel[r.provider]}</div>
     <h2>{r.fields.producer || 'Ukendt producent'}</h2>
     <p>{r.fields.name} · {vintage(r.fields.vintage)}</p>
     {#if r.fields.notes}<p class="muted small">{r.fields.notes}</p>{/if}
@@ -76,6 +91,11 @@
     <button class="primary" onclick={() => go('#/ny')}>Opret som ny vin</button>
     <button onclick={() => input.click()}>Tag nyt billede</button>
   </div>
+  {#if r.provider === 'workers-ai' && r.available.claude}
+    <button class="link" onclick={() => rescan('claude')}>Forkert? Genkend igen med Claude</button>
+  {:else if r.provider === 'claude' && r.available['workers-ai']}
+    <button class="link" onclick={() => rescan('workers-ai')}>Genkend igen med Gemma (gratis)</button>
+  {/if}
 {/if}
 
 <style>
@@ -89,4 +109,5 @@
   .match { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); color: inherit; text-decoration: none; }
   .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
   .actions button { flex: 1; }
+  .link { background: none; border: 0; color: var(--wine); text-decoration: underline; padding: 12px 0; width: 100%; }
 </style>
