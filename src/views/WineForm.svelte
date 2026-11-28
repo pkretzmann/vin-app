@@ -22,7 +22,7 @@
   let wine = $state<NewWine>(
     scanned
       ? (({ confidence: _c, ...f }) => ({ ...f, photo_key: scanned.photo_key, market_price: null }))(scanned.fields)
-      : { ...empty, market_price: null },
+      : { ...empty, market_price: null, photo_key: !wineId ? scanState.photoKey : null },
   );
   let purchase = $state<PurchaseInput>({ quantity: 1, unit_cost: null, entry_date: today(), store: null, placement: null });
   let addPurchase = $state(true);
@@ -57,6 +57,7 @@
         const res = await api.createWine($state.snapshot(wine), addPurchase ? $state.snapshot(purchase) : undefined);
         scanState.result = null;
         scanState.preview = null;
+        scanState.photoKey = null;
         go(`#/vin/${res.id}`);
       }
     } catch (err) {

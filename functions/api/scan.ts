@@ -1,5 +1,6 @@
 import { bad, json, uuid, type Fn } from '../../shared/server';
 import { availableProviders, recognize } from '../../shared/recognize';
+import { toFriendly } from '../../shared/errors';
 import type { ScanProvider, ScanResult } from '../../shared/types';
 
 interface ScanBody {
@@ -62,8 +63,18 @@ export const onRequestPost: Fn = async ({ request, env }) => {
     return bad('Billede mangler');
   }
 
-  // Gem foto i R2 parallelt med genkendelsen
-  const [{ fields, provider }] = await Promise.all([recognize(env, requested, mediaType, base64), store]);
+  // Gem foto i R2 parallelt med genkendelsen. Fejler genkendelsen, er fotoet stadig gemt,
+  // så brugeren kan udfylde oplysningerne selv med billedet vedhæftet.
+  let fields: ScanResult['fields'];
+  let provider: ScanResult['provider'];
+  try {
+    [{ fields, provider }] = await Promise.all([recognize(env, requested, mediaType, base64), store]);
+  } catch (err) {
+    await store.catch(() => {});
+    const f = toFriendly(err);
+    console.error('Scan fejlede', f.code, f.details);
+    return json({ error: f.message, hint: f.hint, code: f.code, details: f.details, photo_key: photoKey }, 502);
+  }
 
   // Match mod eget lager (~300 vine – fint at gøre i hukommelsen)
   const { results } = await env.DB.prepare(

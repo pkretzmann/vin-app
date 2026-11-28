@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { api } from '../lib/api';
+  import { api, ApiError } from '../lib/api';
+  import ErrorBox from '../components/ErrorBox.svelte';
   import { resizeImage } from '../lib/image';
   import { go } from '../lib/router.svelte';
   import { scanState } from '../lib/scanStore.svelte';
@@ -7,20 +8,23 @@
 
   let input: HTMLInputElement;
   let busy = $state(false);
-  let error = $state('');
+  let error = $state<unknown>(null);
 
   async function onFile(e: Event) {
     const file = (e.currentTarget as HTMLInputElement).files?.[0];
     if (!file) return;
-    error = '';
+    error = null;
     busy = true;
     scanState.result = null;
+    scanState.photoKey = null;
     try {
       const dataUrl = await resizeImage(file);
       scanState.preview = dataUrl;
       scanState.result = await api.scan(dataUrl);
+      scanState.photoKey = scanState.result.photo_key;
     } catch (err) {
-      error = (err as Error).message;
+      error = err;
+      if (err instanceof ApiError && err.photo_key) scanState.photoKey = err.photo_key;
     } finally {
       busy = false;
       input.value = '';
@@ -30,12 +34,12 @@
   async function rescan(provider: 'claude' | 'workers-ai') {
     const key = scanState.result?.photo_key;
     if (!key) return;
-    error = '';
+    error = null;
     busy = true;
     try {
       scanState.result = await api.rescan(key, provider);
     } catch (err) {
-      error = (err as Error).message;
+      error = err;
     } finally {
       busy = false;
     }
@@ -63,8 +67,13 @@
   <p class="center"><span class="spinner"></span> Genkender vinen…</p>
 {/if}
 
-{#if error}
-  <p class="error">{error}</p>
+{#if error && !busy}
+  <ErrorBox {error}>
+    <div class="actions">
+      <button class="primary" onclick={() => go('#/ny')}>Udfyld selv</button>
+      <button onclick={() => input.click()}>Prøv igen</button>
+    </div>
+  </ErrorBox>
 {/if}
 
 {#if r && !busy}

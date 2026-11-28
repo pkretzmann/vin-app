@@ -9,6 +9,18 @@ import type {
 } from '../../shared/types';
 import { conn } from './online.svelte';
 
+/** Fejl fra API'et med dansk besked, råd og tekniske detaljer */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public hint?: string,
+    public details?: string,
+    public photo_key?: string,
+  ) {
+    super(message);
+  }
+}
+
 /** Genindlæs (så Access kan vise login) – højst én gang pr. 30 sek. for at undgå loop */
 function reloadOnce() {
   if (!navigator.onLine) return;
@@ -19,7 +31,8 @@ function reloadOnce() {
 }
 
 async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
-  if (method !== 'GET' && !navigator.onLine) throw new Error('Du er offline – ændringer kræver netforbindelse');
+  if (method !== 'GET' && !navigator.onLine)
+    throw new ApiError('Du er offline', 'Scanning og ændringer kræver netforbindelse. Prøv igen, når du er på nettet.');
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {
@@ -31,16 +44,19 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
   } catch {
     // Typisk: offline, eller udløbet Access-session (redirect til login blokeres af CORS)
     reloadOnce();
-    throw new Error('Ingen forbindelse');
+    throw new ApiError('Ingen forbindelse', 'Tjek at telefonen er på nettet, og prøv igen.');
   }
   if (method === 'GET') conn.fromCache = res.headers.get('x-from-cache') === '1';
   // Udløbet Cloudflare Access-session giver redirect til login-siden
   if (res.redirected || res.status === 401 || res.status === 403) {
     reloadOnce();
-    throw new Error('Login udløbet');
+    throw new ApiError('Login udløbet', 'Luk appen og åbn den igen for at logge ind.');
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data as { error?: string }).error ?? `Fejl ${res.status}`);
+  if (!res.ok) {
+    const d = data as { error?: string; hint?: string; details?: string; photo_key?: string };
+    throw new ApiError(d.error ?? `Fejl ${res.status}`, d.hint, d.details, d.photo_key);
+  }
   return data as T;
 }
 

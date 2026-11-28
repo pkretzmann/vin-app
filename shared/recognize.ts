@@ -1,5 +1,6 @@
 // Genkendelse af vinetiketter: Cloudflare Workers AI (gratis kvote) eller Claude.
 import { int, str, type Env } from './server';
+import { FriendlyError, bothFailed, claudeError, workersAiError } from './errors';
 import type { ScanProvider, WineFields, WineType } from './types';
 
 const TYPES: WineType[] = ['red', 'white', 'rose', 'sparkling', 'dessert', 'fortified', 'other'];
@@ -102,7 +103,7 @@ async function viaClaude(env: Env, mediaType: string, base64: string) {
       ],
     }),
   });
-  if (!res.ok) throw new Error(`Claude API ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok) throw claudeError(res.status, await res.text());
   const body = (await res.json()) as { content: { type: string; input?: Record<string, unknown> }[] };
   const tool = body.content.find((c) => c.type === 'tool_use');
   if (!tool?.input) throw new Error('Claude returnerede ikke et resultat');
@@ -145,18 +146,31 @@ async function viaWorkersAi(env: Env, dataUrl: string) {
   const run = (input: object) =>
     (env.AI as unknown as { run: (m: string, i: object) => Promise<AiOutput> }).run(model, input);
 
-  let out: AiOutput;
-  try {
-    // Struktureret output hvis modellen understøtter det …
-    out = await run({ ...base, response_format: { type: 'json_schema', json_schema: { name: 'vin', schema: SCHEMA } } });
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    if (/limit|quota|neuron|429|capacity/i.test(msg)) throw new Error(`Workers AI: ${msg}`);
-    // … ellers almindelig prompt og JSON-udtræk
-    out = await run(base);
+  // Forsøg i rækkefølge: struktureret output → almindelig prompt → ældre format med separat image-felt.
+  // Brugt kvote afbryder med det samme. Alle fejl samles i detaljerne, så de kan ses i appen.
+  const textPart = base.messages[1].content[0] as { text: string };
+  const attempts: [string, object][] = [
+    ['struktureret', { ...base, response_format: { type: 'json_schema', json_schema: { name: 'vin', schema: SCHEMA } } }],
+    ['plain', base],
+    ['image-field', {
+      messages: [base.messages[0], { role: 'user', content: textPart.text }],
+      image: dataUrl,
+      max_tokens: base.max_tokens,
+      temperature: base.temperature,
+    }],
+  ];
+  const errors: string[] = [];
+  for (const [label, input] of attempts) {
+    try {
+      const r = outputText(await run(input));
+      return typeof r === 'string' ? extractJson(r) : r;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (/neuron|daily free allocation|quota|4006/i.test(msg)) throw workersAiError(err);
+      errors.push(`[${label}] ${msg}`);
+    }
   }
-  const r = outputText(out);
-  return typeof r === 'string' ? extractJson(r) : r;
+  throw workersAiError(new Error(`${model}: ${errors.join(' | ')}`));
 }
 
 // ---------- Fælles indgang ----------
@@ -179,23 +193,38 @@ export async function recognize(
   const dataUrl = `data:${mediaType};base64,${base64}`;
 
   if (requested === 'claude') {
-    if (!avail.claude) throw new Error('Claude er ikke sat op (ANTHROPIC_API_KEY mangler)');
+    if (!avail.claude)
+      throw new FriendlyError('Claude er ikke sat op', 'Der er ingen ANTHROPIC_API_KEY. Brug den gratis genkendelse i stedet.', 'claude_missing');
     return { fields: normalize(await viaClaude(env, mediaType, base64)), provider: 'claude' };
   }
   if (requested === 'workers-ai') {
-    if (!avail['workers-ai']) throw new Error('Workers AI-binding (AI) mangler i wrangler.toml');
+    if (!avail['workers-ai'])
+      throw new FriendlyError('Gratis genkendelse er ikke sat op', 'AI-bindingen mangler i wrangler.toml. Hent seneste version og deploy igen.', 'wai_missing');
     return { fields: normalize(await viaWorkersAi(env, dataUrl)), provider: 'workers-ai' };
   }
 
   // auto
+  let waiError: FriendlyError | null = null;
   if (avail['workers-ai']) {
     try {
       return { fields: normalize(await viaWorkersAi(env, dataUrl)), provider: 'workers-ai' };
     } catch (err) {
-      if (!avail.claude) throw err;
-      console.warn('Workers AI fejlede – bruger Claude', err);
+      waiError = err instanceof FriendlyError ? err : workersAiError(err);
+      console.warn('Workers AI fejlede', waiError.details);
+      if (!avail.claude) throw waiError;
     }
   }
-  if (avail.claude) return { fields: normalize(await viaClaude(env, mediaType, base64)), provider: 'claude' };
-  throw new Error('Ingen genkendelse sat op – tilføj AI-binding eller ANTHROPIC_API_KEY');
+  if (avail.claude) {
+    try {
+      return { fields: normalize(await viaClaude(env, mediaType, base64)), provider: 'claude' };
+    } catch (err) {
+      const ce = err instanceof FriendlyError ? err : claudeError(0, String(err));
+      throw waiError ? bothFailed(waiError, ce) : ce;
+    }
+  }
+  throw new FriendlyError(
+    'Genkendelse er ikke sat op',
+    'Hverken den gratis genkendelse (AI-binding) eller Claude (ANTHROPIC_API_KEY) er sat op. Hent seneste version og deploy igen.',
+    'none',
+  );
 }
