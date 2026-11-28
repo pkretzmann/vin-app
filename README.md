@@ -1,6 +1,6 @@
 # Vinlager
 
-Privat vinlager-app (PWA) til iPhone og iPad. Scan en etiket → Claude genkender vinen → læg flasker på lager med placering og kostpris. Udtag udlignes FIFO. Smagsnoter med halve stjerner, statistik over forbrug og værdi.
+Privat vinlager-app (PWA) til iPhone, iPad og Android. Scan en etiket → Claude genkender vinen → læg flasker på lager med placering og kostpris. Udtag udlignes FIFO. Smagsnoter med halve stjerner, statistik over forbrug og værdi.
 
 **Stack:** Vite + Svelte 5 + TypeScript · Cloudflare Pages + Pages Functions · D1 · R2 · Cloudflare Access · Workers AI (gratis) / Claude API (valgfri).
 
@@ -58,7 +58,7 @@ Zero Trust → Access → Applications → **Add application** → Self-hosted:
 
 Uden Access afviser API'et alle kald (401), fordi brugeren læses fra `Cf-Access-Authenticated-User-Email`. Sæt **aldrig** `DEV_USER` i produktion.
 
-## Installér på iPhone/iPad
+## Installér på telefon/tablet
 Åbn `https://vin-app.pages.dev` i Safari → log ind → Del → **Føj til hjemmeskærm**.
 
 ## Genkendelse (gratis eller Claude)

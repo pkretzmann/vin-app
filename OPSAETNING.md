@@ -68,9 +68,13 @@ Appen virker først, når den er beskyttet af Cloudflare Access – ellers afvis
 
 Åbn adressen – du får en kode på mail, og så er du inde.
 
-## 5. Installér på iPhone / iPad
+## 5. Installér på telefon eller tablet
 
-Åbn adressen i **Safari** → log ind → **Del** → **Føj til hjemmeskærm**. Nu åbner den som en app med eget ikon.
+**iPhone / iPad:** åbn adressen i **Safari** → log ind → **Del-knappen** (nederst på iPhone, øverst til højre på iPad) → **Føj til hjemmeskærm** → **Tilføj**.
+
+**Android:** åbn adressen i **Chrome** → log ind → **⋮** øverst til højre → **Installér app** (eller *Føj til startskærm*) → **Installér**.
+
+Nu åbner den som en app med eget ikon. Se også den illustrerede manual: `https://<dit-projektnavn>.pages.dev/manual.html`.
 
 ## Hent opdateringer senere
 

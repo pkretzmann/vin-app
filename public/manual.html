@@ -164,6 +164,23 @@ details.acc > .body { padding: 6px 18px 16px; animation: fade .25s ease; }
 .roadmap b { display: block; font-size: .9rem; }
 .roadmap small { color: var(--muted); }
 
+/* Pædagogik */
+.why { display: flex; gap: 10px; align-items: flex-start; background: var(--tint); border-radius: 10px; padding: 10px 14px; margin: 12px 0 14px; font-size: .96rem; }
+.why::before { content: "🤔"; font-size: 1.1rem; line-height: 1.5; }
+.why b { color: var(--wine); }
+.part { display: flex; align-items: center; gap: 14px; margin: 34px 0 6px; padding: 14px 18px; border-radius: var(--radius); background: var(--wine); color: #fff; box-shadow: var(--shadow); }
+.part.b { background: linear-gradient(135deg, #2f7d4f, #3f9963); }
+.part .tag { font: 700 1.5rem var(--serif); background: rgb(255 255 255 / .18); border-radius: 10px; padding: 4px 12px; flex: none; }
+.part b { display: block; font-size: 1.08rem; }
+.part small { opacity: .88; }
+.who { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+.who > div { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+.who h4 { margin: 0 0 6px; font-size: 1rem; }
+.who .a h4 { color: var(--wine); } .who .b h4 { color: var(--ok); }
+.who ul { margin: 6px 0 0; padding-left: 20px; }
+.dev-toggle { margin: 6px 0 4px; }
+[data-dev="ios"] .android-only, [data-dev="android"] .ios-only { display: none; }
+
 /* Demoer */
 .demo { background: var(--card); border: 1px dashed color-mix(in srgb, var(--wine) 45%, var(--line)); border-radius: var(--radius); padding: 16px; margin: 16px 0; }
 .demo-title { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--wine); font-weight: 700; margin-bottom: 8px; }
@@ -209,6 +226,8 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 30
 }
 @media (max-width: 640px) {
   html { scroll-padding-top: 185px; }
+  .who { grid-template-columns: 1fr; }
+  .part { flex-direction: column; align-items: flex-start; gap: 8px; }
   body { font-size: 15.5px; }
   .brand span { display: none; }
   .brand-row { flex-wrap: wrap; row-gap: 8px; }
@@ -235,7 +254,7 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 30
 }
 </style>
 </head>
-<body data-os="win">
+<body data-os="win" data-dev="ios">
 
 <!-- ============ TOPBAR ============ -->
 <header class="top">
@@ -330,7 +349,7 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 30
 
   <section class="chapter" id="b-start" data-title="Kom i gang">
     <h2>Kom i gang</h2>
-    <p>Appen åbnes fra ikonet med vinglasset på hjemmeskærmen. Har den ikke et ikon endnu, så se <a href="#i-iphone">Installér på iPhone og iPad</a>.</p>
+    <p>Appen åbnes fra ikonet med vinglasset på hjemmeskærmen. Har den ikke et ikon endnu, så se <a href="#i-iphone">Læg appen på telefonen</a> (iPhone, iPad og Android).</p>
     <h3>Login – cirka én gang om måneden</h3>
     <p>Appen er låst, så kun jeres egne e-mailadresser kan åbne den. Når der skal logges ind, sker det sådan:</p>
     <ol class="steps">
@@ -560,6 +579,8 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 30
       <div class="body"><p>Ja. Alle e-mails, der er lukket ind i login-opsætningen, ser det samme lager. Appen husker, hvem der har lagt flasker ind og drukket dem.</p></div></details>
     <details class="acc"><summary><span class="ico">🗑️</span><span class="t">Hvordan sletter jeg en vin?</span></summary>
       <div class="body"><p>En vin kan kun slettes, hvis der aldrig er registreret flasker på den (fx hvis den er oprettet ved en fejl). Knappen <b>Slet vin</b> står nederst på vinkortet. Har vinen haft flasker, så lad den bare være – den forsvinder fra listen, når der er 0 på lager.</p></div></details>
+    <details class="acc"><summary><span class="ico">🤖</span><span class="t">Virker appen på Android?</span></summary>
+      <div class="body"><p>Ja. Appen virker på iPhone, iPad og Android. På Android åbner du den i Chrome og vælger <b>⋮ → Installér app</b>. Se <a href="#i-iphone">Læg appen på telefonen</a>.</p></div></details>
     <details class="acc"><summary><span class="ico">💰</span><span class="t">Koster det noget at scanne?</span></summary>
       <div class="body"><p>Nej, som udgangspunkt ikke. Genkendelsen kører gratis inden for en daglig kvote, som rækker til langt flere scanninger, end man normalt har brug for. Er Claude sat op, koster et Claude-scan nogle få øre.</p></div></details>
   </section>
@@ -573,16 +594,77 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 30
   <section class="chapter" id="i-overblik" data-title="Overblik">
     <div class="eyebrow">Installationsvejledning</div>
     <h2>Lav dit eget vinlager</h2>
-    <p class="lead">Denne vejledning er til dig, der vil have din egen udgave af Vinlager – med din egen database, som ingen andre kan se. Du behøver ingen IT-erfaring. Følg trinene i rækkefølge, kopiér kommandoerne med knappen, og sæt flueben, når et trin er klaret.</p>
-    <div class="roadmap">
-      <div><div class="e">👤</div><b>Opret konti</b><small>ca. 10 min</small></div>
-      <div><div class="e">💻</div><b>Installér 2 programmer</b><small>ca. 10 min</small></div>
-      <div><div class="e">🚀</div><b>Læg appen ud</b><small>ca. 15 min</small></div>
-      <div><div class="e">📱</div><b>På telefonen</b><small>ca. 5 min</small></div>
+    <p class="lead">Denne vejledning er til dig, der vil have din egen udgave af Vinlager – med din egen database, som ingen andre kan se. Du behøver ingen IT-erfaring: du følger trinene i rækkefølge, kopierer kommandoerne med en knap og sætter flueben, når et trin er klaret.</p>
+    <h3>Sådan hænger det sammen</h3>
+    <p>Vinlager er en app, der <b>bor på internettet</b> – ligesom en hjemmeside. Derfor sker installationen i to dele:</p>
+    <figure class="figure">
+      <svg viewBox="0 0 900 360" role="img" aria-label="Computeren lægger appen op på Cloudflare én gang; telefoner og tablets åbner den derfra">
+        <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--muted)"/></marker></defs>
+        <!-- Del A: computer -->
+        <rect x="14" y="40" width="230" height="250" rx="18" fill="color-mix(in srgb, #7b1e3a 7%, var(--card))" stroke="#7b1e3a" stroke-opacity=".35"/>
+        <rect x="30" y="54" width="70" height="24" rx="12" fill="#7b1e3a"/><text x="65" y="71" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" font-family="system-ui">Del A</text>
+        <g transform="translate(64 96)">
+          <rect x="0" y="0" width="130" height="84" rx="8" fill="#2a1f22"/><rect x="7" y="7" width="116" height="70" rx="4" fill="#3b2d31"/>
+          <text x="16" y="30" fill="#f2c9d4" font-size="11" font-family="ui-monospace,monospace">$ npm run</text><text x="16" y="47" fill="#f2c9d4" font-size="11" font-family="ui-monospace,monospace">  deploy</text><text x="16" y="64" fill="#8fd19e" font-size="11" font-family="ui-monospace,monospace">✓ færdig</text>
+          <path d="M-12 84h154l-10 14H-2z" fill="#4a3a3f"/>
+        </g>
+        <text x="129" y="226" text-anchor="middle" class="svg-text" font-size="16" font-weight="700" font-family="system-ui">Din computer</text>
+        <text x="129" y="246" text-anchor="middle" class="svg-muted" font-size="13">"værkstedet"</text>
+        <text x="129" y="270" text-anchor="middle" class="svg-muted" font-size="13">én gang · ca. 40 min</text>
+        <!-- pil op -->
+        <path d="M250 165 C300 165 310 165 350 165" class="svg-line" stroke-width="2.5" marker-end="url(#a5)"/>
+        <text x="300" y="150" text-anchor="middle" class="svg-text" font-size="13" font-weight="700" font-family="system-ui">lægger appen op</text>
+        <!-- Cloudflare-sky -->
+        <path d="M400 230 C360 230 352 182 390 172 C386 126 446 108 470 140 C488 100 560 104 566 150 C610 146 620 200 590 212 C600 236 570 246 552 236 L420 236 C410 236 404 234 400 230z" fill="color-mix(in srgb, #f6821f 14%, var(--card))" stroke="#f6821f" stroke-opacity=".6" stroke-width="2"/>
+        <text x="485" y="168" text-anchor="middle" class="svg-text" font-size="16" font-weight="700" font-family="system-ui">☁️ Cloudflare</text>
+        <text x="485" y="190" text-anchor="middle" class="svg-muted" font-size="12.5">appen bor her – døgnet rundt</text>
+        <text x="485" y="214" text-anchor="middle" fill="#7b1e3a" font-size="12" font-weight="700" font-family="ui-monospace,monospace">{name}.pages.dev</text>
+        <g font-size="18" text-anchor="middle"><text x="440" y="275">🗄️</text><text x="485" y="275">🖼️</text><text x="530" y="275">🔐</text></g>
+        <text x="485" y="300" text-anchor="middle" class="svg-muted" font-size="11.5">vine · billeder · login</text>
+        <!-- pile ud -->
+        <g class="svg-line" stroke-width="2.5"><path d="M610 150 C650 110 670 100 700 96" marker-end="url(#a5)"/><path d="M615 180 C650 180 670 182 700 182" marker-end="url(#a5)"/><path d="M610 214 C650 250 670 262 700 266" marker-end="url(#a5)"/></g>
+        <text x="652" y="166" text-anchor="middle" class="svg-text" font-size="13" font-weight="700" font-family="system-ui">åbner appen</text>
+        <!-- Del B: enheder -->
+        <rect x="706" y="40" width="182" height="290" rx="18" fill="color-mix(in srgb, #2f7d4f 8%, var(--card))" stroke="#2f7d4f" stroke-opacity=".4"/>
+        <rect x="722" y="54" width="70" height="24" rx="12" fill="#2f7d4f"/><text x="757" y="71" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" font-family="system-ui">Del B</text>
+        <g font-family="system-ui">
+          <rect x="722" y="80" width="30" height="50" rx="6" fill="#1d1416"/><rect x="725" y="85" width="24" height="40" rx="3" fill="#7b1e3a"/>
+          <text x="764" y="104" class="svg-text" font-size="13" font-weight="700">iPhone</text><text x="764" y="120" class="svg-muted" font-size="11">Safari</text>
+          <rect x="722" y="160" width="44" height="58" rx="6" fill="#1d1416"/><rect x="726" y="164" width="36" height="50" rx="3" fill="#7b1e3a"/>
+          <text x="776" y="188" class="svg-text" font-size="13" font-weight="700">iPad</text><text x="776" y="204" class="svg-muted" font-size="11">Safari</text>
+          <rect x="722" y="246" width="30" height="50" rx="6" fill="#1d1416"/><rect x="725" y="251" width="24" height="40" rx="3" fill="#2f7d4f"/>
+          <text x="764" y="270" class="svg-text" font-size="13" font-weight="700">Android</text><text x="764" y="286" class="svg-muted" font-size="11">Chrome</text>
+        </g>
+        <text x="797" y="322" text-anchor="middle" class="svg-muted" font-size="12">hver person · 2 min</text>
+      </svg>
+      <figcaption>Computeren er kun værkstedet. Når appen er lagt op, behøver computeren ikke længere være tændt – telefonerne henter appen direkte fra internettet.</figcaption>
+    </figure>
+
+    <div class="who">
+      <div class="a">
+        <h4>💻 Del A – på computeren (én gang)</h4>
+        <p style="margin:0">Gøres af <b>én person</b> – den, der sætter appen op. Her:</p>
+        <ul>
+          <li>opretter du gratis konti hos GitHub og Cloudflare</li>
+          <li>henter du appen og lægger den op på internettet</li>
+          <li>bestemmer du, hvilke e-mails der må åbne den</li>
+        </ul>
+      </div>
+      <div class="b">
+        <h4>📱 Del B – på telefonen (hver person)</h4>
+        <p style="margin:0">Gøres af <b>alle</b>, der skal bruge appen – også dig selv:</p>
+        <ul>
+          <li>åbn appens adresse i browseren</li>
+          <li>log ind med din e-mail</li>
+          <li>læg ikonet på hjemmeskærmen</li>
+        </ul>
+        <p style="margin:.4rem 0 0" class="muted">Skal du kun <i>bruge</i> en app, som en anden har sat op? Så spring direkte til <a href="#i-iphone">Del B</a>.</p>
+      </div>
     </div>
+
     <div class="grid2">
       <div class="tip"><b>Det er gratis</b>GitHub og Cloudflare er gratis til det her. Genkendelsen af etiketter er også gratis. Kun hvis du vælger Claude til, betaler du – og kun nogle få øre pr. scanning.</div>
-      <div class="note"><b>Du skal bruge en computer</b>Windows-pc eller Mac. Selve installationen kan ikke laves fra telefonen – men bagefter bruger du appen på telefonen.</div>
+      <div class="note"><b>Hvad skal jeg bruge?</b>En Windows-pc eller Mac til Del A. Til Del B en iPhone, iPad eller Android-telefon/-tablet.</div>
     </div>
 
     <div class="panel-box">
@@ -631,11 +713,13 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 30
 
   <section class="chapter" id="i-trin" data-title="Trin for trin">
     <h2>Trin for trin</h2>
+    <div class="part"><span class="tag">Del A</span><div><b>På computeren – én gang</b><small>Trin 1–7 · gøres af den, der sætter appen op · ca. 40 min</small></div></div>
 
     <!-- TRIN 1 -->
     <div class="step-card" data-step="1" id="i-trin1">
       <div class="step-head"><div class="step-num">1</div><h3>Opret konti<small>GitHub og Cloudflare · ca. 10 min</small></h3>
         <label class="check"><input type="checkbox" data-check="1" /> Klaret</label></div>
+      <div class="why"><span><b>Hvorfor?</b> Konti er dine "nøgler": <b>GitHub</b> er der, hvor koden til appen ligger, og <b>Cloudflare</b> er der, hvor din app og dine vine kommer til at bo.</span></div>
       <details class="acc"><summary><span class="ico">🐙</span><span class="t">GitHub-konto og adgang til koden</span></summary>
         <div class="body">
           <ol class="steps">
@@ -667,6 +751,7 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 30
     <div class="step-card" data-step="2" id="i-trin2">
       <div class="step-head"><div class="step-num">2</div><h3>Installér to programmer<small>Git og Node.js · ca. 10 min</small></h3>
         <label class="check"><input type="checkbox" data-check="2" /> Klaret</label></div>
+      <div class="why"><span><b>Hvorfor?</b> Din computer skal bruge to små hjælpeprogrammer for at kunne <b>hente</b> appen og <b>sende den op</b> til Cloudflare. Du installerer dem én gang, og du skal aldrig åbne dem selv.</span></div>
       <div class="win-only">
         <ol class="steps">
           <li><b>Git:</b> gå til <b>git-scm.com/download/win</b>, hent installationsprogrammet og kør det. Tryk bare <b>Next</b> hele vejen igennem – standardvalgene er fine.</li>
@@ -692,6 +777,7 @@ v24.11.0</pre>Står der "command not found", så luk terminalen og åbn den igen
     <div class="step-card" data-step="3" id="i-trin3">
       <div class="step-head"><div class="step-num">3</div><h3>Hent koden til din computer<small>ca. 3 min</small></h3>
         <label class="check"><input type="checkbox" data-check="3" /> Klaret</label></div>
+      <div class="why"><span><b>Hvorfor?</b> Nu henter du selve appen ned på computeren, så den kan gøres klar. Det svarer til at hente en pakke, før man pakker den ud.</span></div>
       <p>Kopiér og indsæt kommandoerne i terminalen én blok ad gangen, og tryk <kbd>Enter</kbd>.</p>
       <div class="cmd" data-cmd>git clone https://github.com/{gh}/vin-app.git
 cd vin-app
@@ -705,6 +791,7 @@ npm install</div>
     <div class="step-card" data-step="4" id="i-trin4">
       <div class="step-head"><div class="step-num">4</div><h3>Forbind til Cloudflare og opret database<small>ca. 5 min</small></h3>
         <label class="check"><input type="checkbox" data-check="4" /> Klaret</label></div>
+      <div class="why"><span><b>Hvorfor?</b> Her opretter du to "kasser" hos Cloudflare: én til <b>listen over dine vine</b> (databasen) og én til <b>billederne af etiketterne</b>.</span></div>
       <p><b>a) Log ind.</b> Der åbner et browservindue – tryk <b>Allow</b>.</p>
       <div class="cmd" data-cmd>npx wrangler login</div>
       <p><b>b) Opret databasen</b> til dine vine:</p>
@@ -720,6 +807,7 @@ npm install</div>
     <div class="step-card" data-step="5" id="i-trin5">
       <div class="step-head"><div class="step-num">5</div><h3>Indsæt dine indstillinger og opret tabeller<small>ca. 2 min</small></h3>
         <label class="check"><input type="checkbox" data-check="5" /> Klaret</label></div>
+      <div class="why"><span><b>Hvorfor?</b> Appen skal vide, <b>hvilken database</b> der er din, og hvad den skal hedde. Bagefter opretter du skufferne i databasen, så den er klar til vine.</span></div>
       <p>Denne kommando skriver dit app-navn og database-id ind i appens opsætning. Tjek at felterne øverst er udfyldt – så står de rigtige værdier allerede i kommandoen.</p>
       <div class="cmd" data-cmd>./scripts/setup-local.sh {name} {db}</div>
       <div class="see"><b>Det skal du se:</b><pre>wrangler.toml opdateret (name={name}) og markeret som lokal.</pre></div>
@@ -732,6 +820,7 @@ npm install</div>
     <div class="step-card" data-step="6" id="i-trin6">
       <div class="step-head"><div class="step-num">6</div><h3>Læg appen ud på internettet<small>ca. 3 min</small></h3>
         <label class="check"><input type="checkbox" data-check="6" /> Klaret</label></div>
+      <div class="why"><span><b>Hvorfor?</b> Nu sender du appen op på internettet. Den får sin <b>egen adresse</b>, som du og din familie bruger på telefonen.</span></div>
       <div class="cmd" data-cmd>npx wrangler pages project create {name} --production-branch main</div>
       <div class="warn"><b>"Name already taken"?</b>Navnet er optaget af en anden. Vælg et andet i feltet <i>Navn på din app</i> (fx tilføj dit efternavn) og kør trin 5's første kommando igen, før du fortsætter.</div>
       <p><b>Kun hvis du har en Claude-nøgle</b> (ellers spring over). Indsæt nøglen, når du bliver bedt om det – den vises ikke, mens du skriver:</p>
@@ -745,6 +834,7 @@ npm install</div>
     <div class="step-card" data-step="7" id="i-trin7">
       <div class="step-head"><div class="step-num">7</div><h3>Lås appen med login<small>i Cloudflares hjemmeside · ca. 7 min</small></h3>
         <label class="check"><input type="checkbox" data-check="7" /> Klaret</label></div>
+      <div class="why"><span><b>Hvorfor?</b> Lige nu kan alle med adressen se appen. Med låsen bestemmer du, at <b>kun de e-mails, du vælger</b>, kan komme ind.</span></div>
       <div class="warn"><b>Vigtigt – spring ikke over</b>Uden dette trin virker appen ikke (den siger "Du er ikke logget ind"), og ingen andre end dem, du vælger, skal kunne se dit lager.</div>
       <figure class="figure">
         <svg viewBox="0 0 760 250" role="img" aria-label="Cloudflare Zero Trust: Access, Applications, Add an application">
@@ -781,11 +871,20 @@ npm install</div>
       <div class="see"><b>Test det:</b> åbn <b>https://{name}.pages.dev</b> på computeren. Du skal se en Cloudflare-side, der beder om din e-mail. Skriv den, find koden i din mail – og så er du inde i dit tomme vinlager. 🎉</div>
     </div>
 
+    <div class="part b"><span class="tag">Del B</span><div><b>På telefonen – hver person</b><small>Trin 8–9 · iPhone, iPad eller Android · ca. 2 min pr. enhed</small></div></div>
+
     <!-- TRIN 8 -->
     <div class="step-card" data-step="8" id="i-iphone">
-      <div class="step-head"><div class="step-num">8</div><h3>Installér på iPhone og iPad<small>ca. 2 min pr. enhed</small></h3>
+      <div class="step-head"><div class="step-num">8</div><h3>Læg appen på telefonen<small>iPhone, iPad eller Android · ca. 2 min pr. enhed</small></h3>
         <label class="check"><input type="checkbox" data-check="8" /> Klaret</label></div>
-      <p>Du skal ikke hente noget i App Store. Appen "installeres" fra Safari:</p>
+      <div class="why"><span><b>Hvorfor?</b> Appen ligger på internettet, så du skal ikke hente noget i App Store eller Google Play. Du lægger bare et <b>genvejsikon</b> på hjemmeskærmen, så den åbner som en rigtig app.</span></div>
+      <p style="margin-bottom:6px"><b>Hvilken telefon har du?</b></p>
+      <div class="os-toggle dev-toggle" role="group" aria-label="Vælg telefon">
+        <button data-dev-btn="ios" class="on">🍎 iPhone / iPad</button>
+        <button data-dev-btn="android">🤖 Android</button>
+      </div>
+      <div class="ios-only">
+      <p>På iPhone og iPad skal du bruge <b>Safari</b> (kompasset) – ikke Chrome.</p>
       <figure class="figure">
         <svg viewBox="0 0 760 340" role="img" aria-label="Tre trin: Del-knap i Safari, Føj til hjemmeskærm, ikon på hjemmeskærmen">
           <g transform="translate(20 10)">
@@ -826,19 +925,69 @@ npm install</div>
         </svg>
       </figure>
       <ol class="steps">
-        <li>Åbn <b>Safari</b> på iPhonen (det skal være Safari – ikke Chrome) og gå til <b>https://{name}.pages.dev</b>.</li>
-        <li>Log ind med din e-mail og koden fra mailen.</li>
-        <li>Tryk på <b>Del-knappen</b> (firkanten med pilen op) nederst.</li>
-        <li>Rul ned og tryk <b>Føj til hjemmeskærm</b> → <b>Tilføj</b>.</li>
-        <li>Åbn appen fra det nye vinglas-ikon og prøv at scanne en flaske. Telefonen spørger om lov til kameraet – tryk <b>Tillad</b>.</li>
+        <li>Åbn <b>Safari</b> og skriv adressen <b>https://{name}.pages.dev</b> i adressefeltet.</li>
+        <li>Log ind: skriv din e-mail, find koden i din mail, og skriv den.</li>
+        <li>Tryk på <b>Del-knappen</b> (firkanten med pilen op). På <b>iPhone</b> sidder den nederst – på <b>iPad</b> øverst til højre ved adressefeltet.</li>
+        <li>Rul lidt ned i menuen og tryk <b>Føj til hjemmeskærm</b> → <b>Tilføj</b>.</li>
+        <li>Luk Safari og åbn appen fra det nye vinglas-ikon. Første gang du scanner, spørger telefonen om lov til kameraet – tryk <b>Tillad</b>.</li>
       </ol>
-      <div class="tip"><b>Flere i husstanden?</b>De gør præcis det samme på deres egen telefon. Deres e-mail skal bare være skrevet ind i trin 7.</div>
+      </div>
+
+      <div class="android-only">
+      <p>På Android bruger du <b>Chrome</b> (den runde rød-gul-grønne). Knapperne kan hedde lidt forskelligt fra telefon til telefon.</p>
+      <figure class="figure">
+        <svg viewBox="0 0 760 340" role="img" aria-label="Tre trin: menuen i Chrome, Installér app, ikon på startskærmen">
+          <g transform="translate(20 10)">
+            <rect width="210" height="300" rx="24" fill="#1d1416"/><rect x="8" y="8" width="194" height="284" rx="18" style="fill:var(--bg)"/>
+            <rect x="18" y="24" width="140" height="26" rx="13" class="svg-tint"/><text x="88" y="42" text-anchor="middle" class="svg-muted" font-size="11">{name}.pages.dev</text>
+            <circle cx="180" cy="37" r="17" fill="none" stroke="#7b1e3a" stroke-width="3"/>
+            <g fill="var(--text)"><circle cx="180" cy="29" r="2.4"/><circle cx="180" cy="37" r="2.4"/><circle cx="180" cy="45" r="2.4"/></g>
+            <text x="22" y="90" class="svg-text" font-size="18" font-weight="700" font-family="Georgia,serif">Lager</text>
+            <rect x="22" y="104" width="166" height="40" rx="9" class="svg-card"/><rect x="22" y="152" width="166" height="40" rx="9" class="svg-card"/><rect x="22" y="200" width="166" height="40" rx="9" class="svg-card"/>
+            <text x="105" y="322" text-anchor="middle" class="svg-text" font-size="19" font-weight="700">1. Tryk ⋮ øverst</text>
+          </g>
+          <g transform="translate(275 10)">
+            <rect width="210" height="300" rx="24" fill="#1d1416"/><rect x="8" y="8" width="194" height="284" rx="18" style="fill:var(--bg)"/>
+            <rect x="60" y="20" width="136" height="230" rx="10" class="svg-card"/>
+            <g font-size="11.5" font-family="system-ui" class="svg-text">
+              <text x="72" y="46">Ny fane</text><text x="72" y="74">Historik</text><text x="72" y="102">Bogmærker</text>
+              <rect x="64" y="114" width="128" height="34" rx="7" fill="var(--wine-soft)" stroke="#7b1e3a" stroke-width="2"/>
+              <text x="72" y="136" font-weight="700">Installér app</text>
+              <text x="72" y="174" class="svg-muted" font-size="10">eller: Føj til startskærm</text>
+              <text x="72" y="204">Del…</text><text x="72" y="232">Indstillinger</text>
+            </g>
+            <text x="105" y="322" text-anchor="middle" class="svg-text" font-size="19" font-weight="700">2. Installér app</text>
+          </g>
+          <g transform="translate(530 10)">
+            <rect width="210" height="300" rx="24" fill="#1d1416"/><rect x="8" y="8" width="194" height="284" rx="18" fill="#3d5a50"/>
+            <g opacity=".55"><circle cx="45" cy="60" r="19" fill="#fff"/><circle cx="105" cy="60" r="19" fill="#fff"/><circle cx="165" cy="60" r="19" fill="#fff"/><circle cx="45" cy="124" r="19" fill="#fff"/></g>
+            <g transform="translate(86 105)">
+              <circle cx="19" cy="19" r="19" fill="#7b1e3a"/>
+              <path d="M13 8h12c.3 4.5.3 8.3-1.5 11.3-1 1.8-2.6 2.9-3.9 3.3v8h3.3c.8 0 1.4.6 1.4 1.4v.1H14v-.1c0-.8.6-1.4 1.4-1.4h3.3v-8c-1.4-.4-2.9-1.5-3.9-3.3-1.8-3-1.8-6.8-1.5-11.3z" fill="#faf7f4"/>
+            </g>
+            <circle cx="105" cy="124" r="28" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 4"/>
+            <text x="105" y="160" text-anchor="middle" fill="#fff" font-size="9.5" font-family="system-ui">Vinlager</text>
+            <text x="105" y="322" text-anchor="middle" class="svg-text" font-size="19" font-weight="700">3. Åbn fra ikonet</text>
+          </g>
+        </svg>
+      </figure>
+      <ol class="steps">
+        <li>Åbn <b>Chrome</b> og skriv adressen <b>https://{name}.pages.dev</b> i adressefeltet.</li>
+        <li>Log ind: skriv din e-mail, find koden i din mail, og skriv den.</li>
+        <li>Tryk på de <b>tre prikker ⋮</b> øverst til højre.</li>
+        <li>Tryk <b>Installér app</b> (på nogle telefoner hedder det <b>Føj til startskærm</b>) og bekræft med <b>Installér</b> eller <b>Tilføj</b>.</li>
+        <li>Åbn appen fra det nye vinglas-ikon på startskærmen. Første gang du scanner, spørger telefonen om lov til kameraet – tryk <b>Tillad</b>.</li>
+      </ol>
+      <div class="note"><b>Bruger du Samsungs egen browser?</b>Tryk på menuen <b>☰</b> nederst → <b>Tilføj side til</b> → <b>Startskærm</b>. Eller brug Chrome – det er lettest.</div>
+      </div>
+      <div class="tip"><b>Flere i husstanden?</b>De gør kun dette trin på deres egen telefon eller tablet. Deres e-mail skal bare være skrevet ind i låsen i <a href="#i-trin7">trin 7</a> – ellers kan de ikke logge ind.</div>
     </div>
 
     <!-- TRIN 9 -->
     <div class="step-card" data-step="9" id="i-trin9">
       <div class="step-head"><div class="step-num">9</div><h3>Sæt navne på brugerne<small>i appen · 1 min</small></h3>
         <label class="check"><input type="checkbox" data-check="9" /> Klaret</label></div>
+      <div class="why"><span><b>Hvorfor?</b> Så står der fx "Sussi" i stedet for en e-mailadresse, når I kigger på, hvem der har drukket hvad.</span></div>
       <p>I appen: <b>📊 Statistik → ⚙︎ Indstillinger</b>. Skriv et navn ud for hver e-mail og tryk <b>Gem</b>. Så står der "Jonas" og ikke "jonas.k" ved lagerposterne.</p>
       <div class="see"><b>Færdig!</b> Du har nu dit eget vinlager. 🍷</div>
     </div>
@@ -899,8 +1048,8 @@ npm run deploy</div>
         <g font-family="system-ui">
           <rect x="20" y="150" width="130" height="170" rx="16" class="svg-card"/>
           <text x="85" y="200" font-size="34" text-anchor="middle">📱</text>
-          <text x="85" y="236" class="svg-text" font-size="14" font-weight="700" text-anchor="middle">iPhone / iPad</text>
-          <text x="85" y="256" class="svg-muted" font-size="11" text-anchor="middle">Safari-PWA</text>
+          <text x="85" y="236" class="svg-text" font-size="14" font-weight="700" text-anchor="middle">Telefon / tablet</text>
+          <text x="85" y="256" class="svg-muted" font-size="11" text-anchor="middle">iOS Safari · Android Chrome</text>
           <text x="85" y="274" class="svg-muted" font-size="11" text-anchor="middle">Service worker</text>
           <text x="85" y="292" class="svg-muted" font-size="11" text-anchor="middle">(offline-cache)</text>
         </g>
@@ -1294,6 +1443,11 @@ npm run deploy</div>
   function setOs(os) { document.body.dataset.os = os; $$('[data-os-btn]').forEach((b) => b.classList.toggle('on', b.dataset.osBtn === os)); store.set('os', os); }
   $$('[data-os-btn]').forEach((b) => (b.onclick = () => setOs(b.dataset.osBtn)));
   setOs(store.get('os', /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? 'mac' : 'win'));
+
+  /* ---------- Telefon-type ---------- */
+  function setDev(d) { document.body.dataset.dev = d; $$('[data-dev-btn]').forEach((b) => b.classList.toggle('on', b.dataset.devBtn === d)); store.set('dev', d); }
+  $$('[data-dev-btn]').forEach((b) => (b.onclick = () => setDev(b.dataset.devBtn)));
+  setDev(store.get('dev', /Android/i.test(navigator.userAgent) ? 'android' : 'ios'));
 
   /* ---------- Personlige felter → kommandoer ---------- */
   const fields = { gh: $('#f-gh'), name: $('#f-name'), db: $('#f-db') };
