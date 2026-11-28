@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { WINE_TYPES, type PurchaseInput, type WineFields } from '../../shared/types';
   import { api, type NewWine } from '../lib/api';
   import { today } from '../lib/format';
@@ -8,13 +9,15 @@
 
   // id = rediger eksisterende; uden id = ny vin (evt. forudfyldt fra scanning)
   let { id }: { id?: string } = $props();
+  // Formularen genmonteres via {#key r} i App.svelte, så id læses kun én gang ved oprettelse
+  const wineId = untrack(() => id);
 
   const empty: WineFields = {
     producer: '', name: '', vintage: null, type: 'red', country: null, region: null,
     appellation: null, grapes: null, drink_from: null, drink_to: null, notes: null,
   };
 
-  const scanned = !id ? scanState.result : null;
+  const scanned = !wineId ? scanState.result : null;
   let wine = $state<NewWine>(
     scanned
       ? (({ confidence: _c, ...f }) => ({ ...f, photo_key: scanned.photo_key, market_price: null }))(scanned.fields)
@@ -24,10 +27,10 @@
   let addPurchase = $state(true);
   let busy = $state(false);
   let error = $state('');
-  let loaded = $state(!id);
+  let loaded = $state(!wineId);
 
-  if (id) {
-    api.wine(id).then(({ wine: w }) => {
+  if (wineId) {
+    api.wine(wineId).then(({ wine: w }) => {
       wine = {
         producer: w.producer, name: w.name, vintage: w.vintage, type: w.type, country: w.country,
         region: w.region, appellation: w.appellation, grapes: w.grapes, drink_from: w.drink_from,
@@ -42,9 +45,9 @@
     busy = true;
     error = '';
     try {
-      if (id) {
-        await api.updateWine(id, $state.snapshot(wine));
-        go(`#/vin/${id}`);
+      if (wineId) {
+        await api.updateWine(wineId, $state.snapshot(wine));
+        go(`#/vin/${wineId}`);
       } else {
         const res = await api.createWine($state.snapshot(wine), addPurchase ? $state.snapshot(purchase) : undefined);
         scanState.result = null;

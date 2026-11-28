@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { PurchaseInput, WineDetail } from '../../shared/types';
   import { api } from '../lib/api';
   import { date, drinkWindow, money, stars, today, typeLabel, userName, vintage } from '../lib/format';
@@ -11,7 +12,7 @@
 
   let d = $state<WineDetail | null>(null);
   let error = $state('');
-  let sheet = $state<'consume' | 'purchase' | null>(action === 'koeb' ? 'purchase' : null);
+  let sheet = $state<'consume' | 'purchase' | null>(untrack(() => action) === 'koeb' ? 'purchase' : null);
   let busy = $state(false);
   let toast = $state('');
 
