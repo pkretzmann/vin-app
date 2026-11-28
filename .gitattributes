@@ -1,0 +1,6 @@
+# Altid LF i både repo og arbejdskopi (uanset core.autocrlf), så git ikke advarer om LF/CRLF
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
