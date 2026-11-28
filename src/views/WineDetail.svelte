@@ -214,7 +214,7 @@
 {/if}
 
 {#if sheet === 'purchase'}
-  <Sheet title="Køb flere" onclose={() => (sheet = null)}>
+  <Sheet title="Tilføj flere" onclose={() => (sheet = null)}>
     <form onsubmit={doPurchase} class="sheetform">
       <PurchaseFields bind:value={purchase} />
       <button class="primary" type="submit" disabled={busy}>Læg på lager</button>
